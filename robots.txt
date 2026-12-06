@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin.html
+Disallow: /satin-al
+Disallow: /satin-al.html
+
+Sitemap: https://foberakozmetik.com.tr/sitemap.xml

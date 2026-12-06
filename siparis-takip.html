@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff8fa">
+<title>Sipariş Takibi · FOBERA</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+:root{--pink:#d94f83;--pink-dark:#b93d6c;--pink-soft:#fbe8ef;--text:#44313a;--muted:#8a7680;--line:#f0dce3;--green:#2f8a62;--green-soft:#eef8f2;--red:#b8404f;--red-soft:#fff1f3;--amber:#87653b;--amber-soft:#fff7e9}
+*{box-sizing:border-box}
+body{margin:0;background:#fff9fa;color:var(--text);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:hidden}
+button,input{font:inherit}
+button{cursor:pointer}
+a{color:var(--pink-dark)}
+:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+header{position:sticky;top:0;z-index:20;background:rgba(255,253,253,.95);border-bottom:1px solid var(--line);padding:12px 16px}
+.top{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font:600 19px Georgia,serif;letter-spacing:.22em;color:#633e4e;text-decoration:none}
+.wrap{max-width:960px;margin:0 auto;padding:26px 16px 70px}
+.eyebrow{font-size:11px;letter-spacing:.14em;color:#b25a7b;font-weight:800}
+h1{font:400 clamp(26px,4vw,34px)/1.2 Georgia,serif;margin:6px 0;color:#523543}
+.lead{color:var(--muted);margin:0 0 18px;font-size:14px;max-width:620px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 14px 38px rgba(105,50,70,.08);min-width:0}
+.form{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+label{display:block;color:#7d6a74;font-size:12px;font-weight:700;margin:0 0 6px}
+.input{width:100%;border:1px solid var(--line);border-radius:12px;background:#fffdfd;padding:13px 14px;color:var(--text);outline:none}
+.input:focus{border-color:#d991ad;box-shadow:0 0 0 3px rgba(217,79,131,.12)}
+.input.bad{border-color:#e7a0b0}
+.btn{border:0;background:linear-gradient(135deg,#dc5e8d,#bd3e70);color:#fff;padding:14px 20px;border-radius:12px;font-weight:800;white-space:nowrap}
+.btn:disabled{opacity:.55;cursor:not-allowed}
+.hint{margin:12px 0 0;font-size:12px;color:var(--muted)}
+.msg{border-radius:12px;padding:12px 14px;font-size:13px;margin-top:14px}
+.msg.err{background:var(--red-soft);border:1px solid #f1cbd6;color:var(--red)}
+.msg.info{background:#fbf7fa;border:1px solid var(--line);color:#6f5a64}
+.result{margin-top:20px;display:grid;gap:14px}
+.head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.code{font:800 20px ui-monospace,Menlo,Consolas,monospace;color:#a3446a;letter-spacing:.06em}
+.small{font-size:11px;color:var(--muted);letter-spacing:.1em;font-weight:700}
+.pill{display:inline-block;background:var(--pink-soft);color:#a3476c;padding:7px 13px;border-radius:99px;font-size:12px;font-weight:800;white-space:nowrap}
+.pill.ok{background:var(--green-soft);color:var(--green)}
+.pill.bad{background:var(--red-soft);color:var(--red)}
+.ghost{border:1px solid #e9cfda;border-radius:10px;background:#fff;padding:8px 12px;color:#9f4a6c;font-size:12px;font-weight:750}
+.track{display:grid;grid-template-columns:repeat(5,1fr);position:relative;margin:18px 0 4px}
+.track::before{content:"";position:absolute;top:15px;left:10%;right:10%;height:3px;background:#f1e1e7;border-radius:3px}
+.track .fill{position:absolute;top:15px;left:10%;height:3px;background:linear-gradient(90deg,#e58aad,var(--pink));border-radius:3px}
+.s{position:relative;text-align:center;font-size:11px;color:#9a8790;font-weight:700;line-height:1.35}
+.s i{display:grid;place-items:center;width:32px;height:32px;margin:0 auto 8px;border-radius:50%;background:#fff;border:2px solid #f1e1e7;color:#b9a6ae;font-style:normal;font-size:12px;font-weight:800;position:relative;z-index:1}
+.s.done{color:#327d59}.s.done i{background:var(--green-soft);border-color:#cfe9da;color:var(--green)}
+.s.now{color:var(--pink-dark)}.s.now i{background:var(--pink);border-color:var(--pink);color:#fff}
+.note{border-radius:12px;padding:12px 14px;font-size:13px;background:var(--red-soft);border:1px solid #f1cbd6;color:var(--red)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.box{background:#fff8fa;border:1px solid #f4e6eb;border-radius:14px;padding:14px;min-width:0}
+.box small{display:block;color:var(--muted);font-size:11px;font-weight:700}
+.box b{display:block;font-size:14px;margin-top:3px;overflow-wrap:anywhere}
+.box.wide{grid-column:1/-1}
+.cargo{display:inline-block;margin-top:10px;background:var(--pink);color:#fff!important;text-decoration:none;padding:10px 14px;border-radius:10px;font-size:13px;font-weight:750}
+h3{font:600 15px Georgia,serif;margin:0 0 10px;color:#573b49}
+.item{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #f4e8ec;font-size:14px}
+.item:last-child{border-bottom:0}
+.item em{font-style:normal;color:var(--muted);white-space:nowrap}
+.total{display:flex;justify-content:space-between;margin-top:10px;padding-top:12px;border-top:1px solid var(--line);font-weight:800;font-size:17px}
+.hist{position:relative;padding-left:22px}
+.hist::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:#f1e1e7}
+.hrow{position:relative;padding:0 0 12px}
+.hrow::before{content:"";position:absolute;left:-21px;top:5px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--pink)}
+.hrow:first-child::before{background:var(--pink)}
+.hrow b{font-size:13px;display:block}
+.hrow small{color:var(--muted);font-size:12px}
+.muted{color:var(--muted);font-size:12px}
+.skeleton{height:14px;border-radius:7px;background:#f7edf1;margin:10px 0}
+@media (max-width:640px){.form{grid-template-columns:1fr}.form .btn{width:100%}.grid2{grid-template-columns:1fr}.s{font-size:9px}.s i{width:26px;height:26px}.track::before,.track .fill{top:12px}.card{padding:16px}}
+</style>
+</head>
+<body>
+<header><div class="top"><a class="brand" href="/">✿ FOBERA</a><a href="/" style="font-size:13px;font-weight:700;color:var(--pink-dark);text-decoration:none">Mağazaya dön</a></div></header>
+
+<main class="wrap">
+  <span class="eyebrow">SİPARİŞ TAKİBİ</span>
+  <h1>Siparişini takip et</h1>
+  <p class="lead">Sipariş onay ekranında gösterilen 8 haneli sipariş numarasını girin. Durum, kargo ve takip bilgileri burada görünür.</p>
+
+  <section class="card">
+    <form class="form" id="lookup" novalidate>
+      <div>
+        <label for="orderNo">Sipariş numarası</label>
+        <input class="input" id="orderNo" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="12345678">
+      </div>
+      <button class="btn" id="searchBtn" type="submit">Sipariş ara</button>
+    </form>
+    <p class="hint">Sipariş numaranızı başkalarıyla paylaşmayın; numara ile sipariş durumu görülebilir.</p>
+    <div id="msg"></div>
+    <div id="result"></div>
+  </section>
+</main>
+
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import {getFunctions,httpsCallable} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js';
+import {getFirestore,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const app=initializeApp({apiKey:'AIzaSyBuzB8PaY5dWiLLprsu1e_vksffyn2HBns',authDomain:'fobera-e5dba.firebaseapp.com',projectId:'fobera-e5dba',storageBucket:'fobera-e5dba.firebasestorage.app',messagingSenderId:'345714911283',appId:'1:345714911283:web:79b4a363c63f3cd03b1b46'});
+const fdb=getFirestore(app);
+const trackFn=httpsCallable(getFunctions(app,'europe-west1'),'trackOrder');
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const tl=n=>(+n||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₺';
+const fmt=t=>{if(!t)return '';const d=new Date(t);return isNaN(d)?'':d.toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+const STEPS=['Yeni','Hazırlanıyor','Kargoda','Kurye Dağıtımında','Teslim'];
+const LABELS=['Alındı','Hazırlanıyor','Kargoda','Dağıtımda','Teslim edildi'];
+const CARRIERS=[
+  {m:/yurti/i,u:'https://www.yurticikargo.com/tr/online-servisler/gonderi-sorgula?code='},
+  {m:/aras/i,u:'https://kargotakip.araskargo.com.tr/mainpage.aspx?code='},
+  {m:/mng/i,u:'https://www.mngkargo.com.tr/gonderi-takip?code='},
+  {m:/ptt/i,u:'https://gonderitakip.ptt.gov.tr/Track/Verify?q='},
+  {m:/ups/i,u:'https://www.ups.com/track?tracknum='},
+  {m:/dhl/i,u:'https://www.dhl.com/tr-tr/home/tracking.html?tracking-id='}
+];
+const trackUrl=(c,no)=>{const x=CARRIERS.find(k=>k.m.test(c||''));return x?x.u+encodeURIComponent(no):''};
+
+let last=null, timer=null, busy=false;
+
+function render(o){
+  const st=o.st||'Yeni', cancelled=['İptal','İade'].includes(st), pos=STEPS.indexOf(st);
+  const pay=o.payStatus||'';
+  const url=trackUrl(o.carrier,o.track);
+  const hist=[...(o.statusHistory||[])].reverse();
+  const timeline=cancelled
+    ? `<div class="note"><b>Bu sipariş ${st==='İade'?'iade edildi':'iptal edildi'}.</b> Sorularınız için mağazayla iletişime geçebilirsiniz.</div>`
+    : `<div class="track"><div class="fill" style="width:${pos<=0?0:Math.round(pos/(STEPS.length-1)*80)}%"></div>${STEPS.map((s,i)=>`<div class="s ${pos>=i?'done':''} ${pos===i?'now':''}"><i>${pos>i?'✓':i+1}</i>${LABELS[i]}</div>`).join('')}</div>`;
+  const cargo=o.carrier||o.track
+    ? `<div class="box"><small>Kargo firması</small><b>${esc(o.carrier||'—')}</b></div><div class="box"><small>Takip numarası</small><b>${esc(o.track||'Henüz verilmedi')}</b>${url&&o.track?`<a class="cargo" href="${esc(url)}" target="_blank" rel="noopener">Kargoyu takip et →</a>`:''}</div>`
+    : `<div class="box wide"><small>Kargo</small><b>Siparişiniz hazırlanıyor. Kargoya verildiğinde takip numarası burada görünür.</b></div>`;
+  $('result').innerHTML=`<article class="result">
+    <div class="card" style="box-shadow:none">
+      <div class="head"><div><div class="small">SİPARİŞ NUMARASI</div><div class="code">${esc(o.no)}</div></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="pill ${cancelled?'bad':st==='Teslim'?'ok':''}">${esc(st)}</span><button class="ghost" id="refresh" type="button">Yenile</button></div></div>
+      <div style="margin-top:14px">${timeline}</div>
+    </div>
+    <div class="grid2">
+      <div class="box"><small>Ödeme yöntemi</small><b>${esc(o.pay||'—')}</b></div>
+      <div class="box"><small>Ödeme durumu</small><b>${esc(pay||'Bekleniyor')}</b></div>
+      ${cargo}
+    </div>
+    <div class="card" style="box-shadow:none"><h3>Sipariş içeriği</h3>${(o.items||[]).map(i=>`<div class="item"><span>${esc(i.n||'Ürün')}</span><em>${Number(i.q)||1} adet</em></div>`).join('')||'<p class="muted">Ürün bilgisi yok.</p>'}<div class="total"><span>Toplam</span><span>${tl(o.total)}</span></div></div>
+    <div class="card" style="box-shadow:none"><h3>Sipariş geçmişi</h3>${hist.length?`<div class="hist">${hist.map(h=>`<div class="hrow"><b>${esc(h.status||'Güncellendi')}</b><small>${esc(fmt(h.at))}</small></div>`).join('')}</div>`:'<p class="muted">Henüz geçmiş yok.</p>'}</div>
+  </article>`;
+  $('refresh').addEventListener('click',()=>query(false));
+}
+
+async function query(silent){
+  if(!last)return;
+  try{
+    let data;
+    try{data=(await trackFn(last)).data||{}}
+    catch(fe){
+      console.warn('trackOrder çalışmadı, Firestore tracking kaydı okunuyor',fe);
+      const s=await getDoc(doc(fdb,'tracking',last.orderNo));
+      if(!s.exists())throw new Error('Bu numarayla sipariş bulunamadı.');
+      data={no:last.orderNo,...s.data()};
+    }
+    $('msg').innerHTML=''; render(data);
+  }catch(e){
+    console.error(e);
+    if(!silent){$('msg').innerHTML=`<div class="msg err" role="alert">${esc(e.message||'Sipariş bilgisi alınamadı.')}</div>`;$('result').innerHTML='';}
+  }
+}
+
+$('lookup').addEventListener('submit',async ev=>{
+  ev.preventDefault();
+  if(busy)return;
+  const no=$('orderNo').value.replace(/\D/g,'');
+  const bad=!/^\d{8}$/.test(no);
+  $('orderNo').classList.toggle('bad',bad);
+  if(bad){$('msg').innerHTML='<div class="msg err">Sipariş numarası 8 haneli bir rakam dizisidir.</div>';return}
+  last={orderNo:no};
+  busy=true; $('searchBtn').disabled=true; $('searchBtn').textContent='Aranıyor…';
+  $('msg').innerHTML='<div class="msg info">Sipariş bilgileri kontrol ediliyor…</div>';
+  $('result').innerHTML='<div class="skeleton"></div><div class="skeleton" style="width:70%"></div>';
+  try{
+    await query(false);
+    clearInterval(timer); timer=setInterval(()=>query(true),30000);
+    const u=new URL(location.href); u.searchParams.set('no',no); history.replaceState(null,'',u);
+  }finally{busy=false;$('searchBtn').disabled=false;$('searchBtn').textContent='Sipariş ara'}
+});
+
+const q=new URLSearchParams(location.search);
+if(q.get('no')){$('orderNo').value=q.get('no').replace(/\D/g,'').slice(0,8); $('lookup').requestSubmit();}
+</script>
+</body>
+</html>
