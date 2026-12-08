@@ -958,17 +958,46 @@ html body #ft .ftc a:hover{transform:translateY(-2px)!important;color:#fff!impor
 #waBox .wf button{width:48px;height:44px;border-radius:999px;border:0;background:#25d366;color:#fff;font-size:18px;font-weight:800}
 #waBox .wn{text-align:center;font-size:11px;color:#6b6b6b;padding:0 0 10px;background:#f6f6f6}
 body:has(.ov.on) #waw,body:has(.ov.on) #waTip{display:none}
+
+.trust-row{max-width:1180px;margin:22px auto 0;padding:18px 16px;border:1px solid var(--ln);border-radius:16px;background:#fff;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.trust-l b{display:block;font-family:"Playfair Display",serif;font-size:17px;color:#4b3340}
+.trust-l small{color:var(--mu);font-size:12.5px;line-height:1.5}
+.trust-logos{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.tr-card{display:inline-grid;place-items:center;height:26px;min-width:44px;padding:0 8px;border-radius:5px;border:1px solid #e3e3e8;font-weight:800;font-size:12px;background:#fff}
+.tr-visa{color:#1a1f71;font-style:italic;letter-spacing:.04em}
+.tr-mc{position:relative;width:44px;padding:0}
+.tr-mc i{position:absolute;top:4px;width:17px;height:17px;border-radius:50%}
+.tr-mc i:first-child{left:7px;background:#eb001b}
+.tr-mc i:last-child{right:7px;background:#f79e1b;opacity:.92}
+.tr-iz{background:#fff;border-radius:6px;padding:3px 6px;height:26px;width:auto}
+.trust-links{display:flex;flex-wrap:wrap;gap:6px 14px;grid-column:1/-1;border-top:1px solid var(--ln);padding-top:12px}
+.trust-links a{color:var(--mu);font-size:12.5px;text-decoration:none}
+.trust-links a:hover{color:var(--ac2);text-decoration:underline}
+@media(max-width:760px){.trust-row{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style id="tier-css">
 .tb{display:block;margin-top:4px;font-size:11px;color:#a8707f;font-weight:600;line-height:1.3}
 .tbox{border:1px solid var(--ln);border-radius:14px;padding:10px;margin:10px 0;background:var(--s)}
-.tbt{font-weight:700;font-size:13px;margin:2px 6px 8px}.tbt small{display:block;font-weight:400;color:var(--mu);font-size:11px;margin-top:2px}
-.trow{display:grid;grid-template-columns:1fr auto 42px;gap:8px;align-items:center;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:10px;padding:8px 10px;font-size:13px;color:var(--tx);cursor:pointer}
-.trow em{font-style:normal;font-size:11px;color:var(--ok);text-align:right;font-weight:700}
+.tbt{font-weight:700;font-size:14px;margin:2px 6px 8px}.tbt small{display:block;font-weight:400;color:var(--mu);font-size:11.5px;margin-top:3px;line-height:1.4}
+.trow{display:grid;grid-template-columns:1.35fr 1fr .9fr;gap:8px;align-items:center;width:100%;text-align:left;background:transparent;border:1px solid transparent;border-radius:10px;padding:9px 10px;font-size:13px;color:var(--tx);cursor:pointer}
+.trow.th{cursor:default;font-size:11px;color:var(--mu);font-weight:600;padding-top:2px;padding-bottom:4px}
+.trow em{font-style:normal;font-size:11.5px;color:var(--ok);text-align:right;font-weight:700}
+.trow.th span:last-child{text-align:right}
 .trow.on{background:rgba(217,79,131,.08);border-color:var(--ac)}
-.tcalc{margin:8px 6px 2px;padding-top:8px;border-top:1px dashed var(--ln);font-size:13px}.tcalc small{color:var(--mu)}
+.tcalc{margin:8px 6px 2px;padding-top:8px;border-top:1px dashed var(--ln);font-size:13px;line-height:1.5}.tcalc small{color:var(--mu)}
 .qt .qin{width:54px;text-align:center;background:transparent;border:0;color:inherit;font:inherit;font-weight:600;padding:0;-moz-appearance:textfield;outline:none}
 .qt .qin::-webkit-outer-spin-button,.qt .qin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+</style>
+<style id="legal-css">
+.pl-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 0}
+.pl{display:block;height:30px;width:auto;border-radius:5px;background:#fff;border:1px solid rgba(0,0,0,.12)}
+.pl-iz{display:inline-flex}.pl-iz svg{display:none}.pl-iz.nf svg{display:block}
+#ft .pl-row{margin:26px 0 0;padding-top:22px;border-top:1px solid #333}
+.fx-page table.fx-info{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:14px}
+.fx-page table.fx-info td{padding:8px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
+.fx-page table.fx-info td:first-child{font-weight:700;white-space:nowrap;width:1%;padding-left:0}
+.legal-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:12.5px}
+.legal-links a{color:inherit;opacity:.75;text-decoration:underline}
 </style>
 </head>
 <body>
@@ -1116,13 +1145,13 @@ const tiersOf = p => (Array.isArray(p?.tiers) ? p.tiers : [])
 const priceForQty = (p, q) => { let pr = +p.price || 0; for (const t of tiersOf(p)) if (q >= t.min && t.price < pr) pr = t.price; return pr; };
 const cartQtyOf = id => cart.reduce((s, i) => (i.id === id && i.bp == null) ? s + i.q : s, 0);
 const itemPrice = it => { if (it.bp != null) return it.bp; const p = byId(it.id); return p ? priceForQty(p, cartQtyOf(it.id)) : 0; };
-const tierLine = p => { const t = tiersOf(p); if (!t.length) return ''; const b = t[t.length - 1]; return `<small class="tb">🏷 Toptan: ${b.min}+ adet ${TL(b.price)}</small>`; };
+const tierLine = p => { const t = tiersOf(p); if (!t.length) return ''; const b = t[t.length - 1]; return `<small class="tb">🏷 ${b.min}+ adet alımda adet başı ${TL(b.price)}</small>`; };
 const tierHint = (it, i) => {
   if (it.bp != null) return '';
   const p = byId(it.id); if (!p) return '';
   if (cart.findIndex(c => c.id === it.id && c.bp == null) !== i) return '';
   const q = cartQtyOf(it.id), nt = tiersOf(p).find(t => t.min > q);
-  return nt ? `<br><small style="color:var(--gd)">🏷 ${nt.min - q} adet daha ekle → birim ${TL(nt.price)}</small>` : '';
+  return nt ? `<br><small style="color:var(--gd)">🏷 ${nt.min - q} adet daha ekleyin → adet başı ${TL(nt.price)} olur</small>` : '';
 };
 
 function persistCart() { localStorage.setItem(K.cart, JSON.stringify(cart)); updateBadges(); }
@@ -1430,7 +1459,7 @@ const UI = {
           </div>
           ${bd ? `<div class="card2"><b>Birlikte al, ${TL(Math.max(0, bd.price - num(p.bundle.price)))} daha az öde</b>
             <div class="bun"><div>${art(p, 0, 0)}<small>${esc(p.name)}</small><br>${TL(p.price)}</div><span>+</span><div>${art(bd, 0, 0)}<small>${esc(bd.name)}</small><br><s style="color:var(--mu)">${TL(bd.price)}</s> ${TL(num(p.bundle.price))}</div></div>
-            <p style="margin-top:10px">Toplam: <b>${TL(p.price + num(p.bundle.price))}</b></p>
+            <p style="margin-top:10px;line-height:1.7">Ayrı ayrı alırsanız: <s>${TL(p.price + bd.price)}</s><br>Paket fiyatı (birlikte): <b>${TL(p.price + num(p.bundle.price))}</b><br><small style="color:var(--mu)">Paket fiyatı, iki ürünü aynı siparişte aldığınızda sepete otomatik uygulanır.</small></p>
             <button class="btn block" style="margin-top:8px" onclick="UI.addBundle('${id}')">Birlikte Sepete Ekle</button></div>` : ''}
         </div>
       </div>
@@ -1708,75 +1737,24 @@ const UI = {
     const t = tiersOf(p); if (!t.length) return '';
     const rows = [{ min: 1, price: +p.price }, ...t];
     const rg = (a, b) => a === b ? `${a} adet` : `${a}–${b} adet`;
-    return `<div class="tbox" id="tierBox"><div class="tbt">🏷 Adetli / toptan fiyat<small>Sepetteki aynı üründen toplam adede göre birim fiyat uygulanır</small></div>
+    return `<div class="tbox" id="tierBox"><div class="tbt">🏷 Adet fiyatları<small>Aynı üründen ne kadar çok alırsanız adet başı fiyat o kadar düşer. Fiyat, sepetinizdeki toplam adede göre otomatik uygulanır. Satıra dokunarak adedi seçebilirsiniz.</small></div>
+      <div class="trow th"><span>Alım adedi</span><span>Adet başı</span><span>İndirim / toplam</span></div>
       ${rows.map((r, i) => { const nx = rows[i + 1]; const pc = r.price < p.price ? Math.round((1 - r.price / p.price) * 100) : 0;
-        const label = i === 0 ? (nx ? rg(1, nx.min - 1) : '1 adet') + ' (tekli)' : (nx ? rg(r.min, nx.min - 1) : r.min + '+ adet');
-        return `<button type="button" class="trow" data-min="${r.min}" onclick="UI.qtySet(${r.min})"><span>${label}</span><b>${TL(r.price)}</b><em>${pc ? '%' + pc : ''}</em></button>`; }).join('')}
+        const label = i === 0 ? (nx ? rg(1, nx.min - 1) : '1 adet') + ' (tekli)' : (nx ? rg(r.min, nx.min - 1) : r.min + ' adet ve üzeri');
+        return `<button type="button" class="trow" data-min="${r.min}" onclick="UI.qtySet(${r.min})"><span>${label}</span><b>${TL(r.price)}</b><em>${pc ? '%' + pc + ' indirim' : '—'}<br><small>${r.min} adet toplam ${TL(r.price * r.min)}</small></em></button>`; }).join('')}
       <div class="tcalc" id="tierCalc"></div></div>`;
   },
   tierMark() {
     const p = byId(window.__detailId), box = $('tierBox'); if (!p || !box) return;
     const sel = (window.__sel && window.__sel.q) || 1, inCart = cartQtyOf(p.id), tot = sel + inCart, pr = priceForQty(p, tot);
     let act = 1; tiersOf(p).forEach(t => { if (tot >= t.min) act = t.min; });
-    box.querySelectorAll('.trow').forEach(b => b.classList.toggle('on', +b.dataset.min === act));
-    const c = $('tierCalc');
-    if (c) c.innerHTML = `${sel} adet × <b>${TL(pr)}</b> = <b>${TL(pr * sel)}</b>${inCart ? `<br><small>Sepetinizde ${inCart} adet var; birim fiyat toplam ${tot} adete göre hesaplanır.</small>` : ''}`;
+    box.querySelectorAll('.trow[data-min]').forEach(b => b.classList.toggle('on', +b.dataset.min === act));
+    const c = $('tierCalc'); if (!c) return;
+    const save = (p.price - pr) * sel, nt = tiersOf(p).find(t => t.min > tot);
+    c.innerHTML = `<b>${sel} adet</b> × ${TL(pr)} = <b>${TL(pr * sel)}</b>${save > 0 ? ` <span style="color:var(--ok)">(tekli fiyata göre ${TL(save)} kazanç)</span>` : ''}`
+      + (inCart ? `<br><small>Sepetinizde ${inCart} adet var; adet başı fiyat toplam ${tot} adete göre hesaplanır.</small>` : '')
+      + (nt ? `<br><small>${nt.min - tot} adet daha eklerseniz adet başı ${TL(nt.price)} olur.</small>` : '');
   },
-
-  addToCart(id) {
-    const p = byId(id); if (!p) return;
-    const sh = window.__sel.sh, q = window.__sel.q || 1;
-    const key = id + '-' + sh;
-    const existing = cart.find(c => c.k === key);
-    const newQty = (existing ? existing.q : 0) + q;
-    if (newQty > num(p.stock)) return toast('Stok sınırı: ' + p.stock, 'err');
-    if (existing) existing.q = newQty;
-    else cart.push({k:key, id, sh, q});
-    persistCart(); toast('Sepete eklendi ✓', 'ok'); this.tierMark();
-  },
-
-  addBundle(id) {
-    const p = byId(id), bd = byId(p.bundle.with);
-    if (!num(p.stock) || !bd || !num(bd.stock)) return toast('Stok yetersiz', 'err');
-    [[p, {}], [bd, {bp:p.bundle.price, bundleParentId:p.id}]].forEach(([x, extra]) => {
-      const key = x.id + '-0-b';
-      const existing = cart.find(c => c.k === key);
-      if (existing) existing.q = Math.min(existing.q + 1, num(x.stock));
-      else cart.push({k:key, id:x.id, sh:0, q:1, ...extra});
-    });
-    persistCart(); toast('İkisi birlikte sepete eklendi ✓', 'ok');
-  },
-
-  drawCart() {
-    if (!$('cartList')) return;
-    const s = cartSubtotal(), ship = shippingFee();
-    if (!cart.length) {
-      $('cartList').innerHTML = '<div class="empty"><p style="font-size:48px;margin-bottom:10px">🛍</p><p>Sepetiniz boş.</p><button class="btn o" style="margin-top:16px" onclick="UI.closeAll()">Alışverişe Başla</button></div>';
-      return;
-    }
-    const remain = Math.max(0, minOrder() - s);
-    $('cartList').innerHTML = `
-      ${remain>0?`<small style="color:var(--err,#c9364b)">Minimum sipariş ${TL(minOrder())}: ${TL(remain)} daha ekleyin</small>`:`<small style="color:var(--ok)">✓ Minimum tutar tamam · Kargo ${TL(shipFee())}</small>`}
-      <div class="bgb"><i style="width:${Math.min(100,(s/minOrder())*100)}%"></i></div>
-      ${cart.map((item, i) => {
-        const p = byId(item.id); if (!p) return '';
-        const sh = normSh(p);
-        return `<div class="ci">${art(p,0,item.sh)}
-          <div><b>${esc(p.name)}</b><br><small style="color:var(--mu)">${esc(sh[item.sh]?.[0]||'Standart')}</small><br><span style="font-weight:600">${TL(itemPrice(item))}</span>
-          <div class="q"><button onclick="UI.cartQty(${i},-1)">−</button><span style="min-width:28px;text-align:center;display:inline-block">${item.q}</span><button onclick="UI.cartQty(${i},1)">+</button></div></div>
-          <button class="x" style="float:none;margin:0;width:32px;height:32px;font-size:20px" onclick="UI.cartQty(${i},-99)" aria-label="Sil">×</button>
-        </div>`;
-      }).join('')}
-      <div style="display:flex;gap:6px;margin:16px 0 12px"><input class="f" style="flex:1;margin:0" id="couponInput" placeholder="Kupon kodu" value="${currentCoupon?esc(currentCoupon.code):''}"><button class="btn o" style="margin:0" onclick="UI.applyCoupon()">Uygula</button></div>
-      <div style="border-top:1px solid var(--ln);padding-top:14px;margin-top:8px">
-        <div style="display:flex;justify-content:space-between;margin:6px 0"><span>Ara toplam</span><b>${TL(s)}</b></div>
-        ${currentCoupon?`<div style="display:flex;justify-content:space-between;margin:6px 0;color:var(--ok)"><span>İndirim (${esc(currentCoupon.code)})</span><b>−${TL(couponDiscount())}</b></div>`:''}
-        <div style="display:flex;justify-content:space-between;margin:6px 0"><span>Kargo</span><b>${ship?TL(ship):'Ücretsiz'}</b></div>
-        <div style="display:flex;justify-content:space-between;margin:12px 0;font-size:18px;border-top:1px solid var(--ln);padding-top:12px"><b>Toplam</b><b>${TL(cartTotal())}</b></div>
-        <button class="btn block" style="margin-top:8px" onclick="UI.startCheckout()">Siparişi Tamamla →</button>
-      </div>`;
-  },
-
   cartQty(i, d) {
     const item = cart[i]; if (!item) return;
     const p = byId(item.id); if (!p) { cart.splice(i,1); persistCart(); this.drawCart(); return; }
@@ -2008,7 +1986,7 @@ UI.drawCart=function(){
   const s=cartSubtotal(),ship=shippingFee(),dis=couponDiscount(),rem=freeLimit()-s;
   const saved=cart.reduce((a,i)=>{const p=byId(i.id);return a+(p&&p.old>itemPrice(i)?(p.old-itemPrice(i))*i.q:0)},0);
   box.innerHTML=`<p>${rem>0?`Ücretsiz kargo için <b>${TL(rem)}</b> daha ekleyin`:'✓ Kargonuz ücretsiz'}</p><div class="bgb"><i style="width:${Math.min(100,s/freeLimit()*100)}%"></i></div>
-  ${cart.map((it,i)=>{const p=byId(it.id);if(!p)return'';const u=itemPrice(it);return`<div class="cl">${art(p,0,it.sh)}<div><b>${esc(p.name)}</b><br><small>${esc(normSh(p)[it.sh]?.[0]||'Standart')} · ${TL(u)}${u<p.price&&it.bp==null?' <span style="color:var(--ok)">· toptan</span>':''}</small>${tierHint(it,i)}<div class="row"><span><button onclick="UI.cartQty(${i},-1)" aria-label="Azalt">−</button> ${it.q} <button onclick="UI.cartQty(${i},1)" aria-label="Artır">+</button></span><b>${TL(u*it.q)}</b></div><div class="row"><span></span><button onclick="UI.cartQty(${i},-99)">Sil</button></div></div></div>`}).join('')}
+  ${cart.map((it,i)=>{const p=byId(it.id);if(!p)return'';const u=itemPrice(it);return`<div class="cl">${art(p,0,it.sh)}<div><b>${esc(p.name)}</b><br><small>${esc(normSh(p)[it.sh]?.[0]||'Standart')} · ${u<p.price&&it.bp==null?`<s>${TL(p.price)}</s> `:''}<b>${TL(u)}</b> / adet${u<p.price&&it.bp==null?' <span style="color:var(--ok)">✓ toptan fiyat</span>':''}</small>${tierHint(it,i)}<div class="row"><span><button onclick="UI.cartQty(${i},-1)" aria-label="Azalt">−</button> ${it.q} <button onclick="UI.cartQty(${i},1)" aria-label="Artır">+</button></span><b>${TL(u*it.q)}</b></div><div class="row"><span></span><button onclick="UI.cartQty(${i},-99)">Sil</button></div></div></div>`}).join('')}
   <div style="display:flex;gap:6px"><input class="f" id="couponInput" placeholder="Kupon kodu" value="${currentCoupon?esc(currentCoupon.code):''}"><button class="btn o" onclick="UI.applyCoupon()">Uygula</button></div>
   ${activeCoupons().slice(0,3).map(c=>`<button class="btn o sm" onclick="UI.useCoupon(${jq(c.code)})">🏷 ${esc(c.code)}</button> `).join('')}
   <div class="sum"><p><span>Ara toplam</span><b>${TL(s)}</b></p>${saved>0?`<p><span>Ürün indirimi kazancınız</span><b>${TL(saved)}</b></p>`:''}${dis?`<p><span>Kupon indirimi</span><b>−${TL(dis)}</b></p>`:''}<p><span>Kargo</span><b>${ship?TL(ship):'Ücretsiz'}</b></p><p class="tot"><span>Toplam</span><span>${TL(cartTotal())}</span></p><button class="btn ac block" onclick="UI.startCheckout()">Siparişi tamamla</button></div>`;
@@ -2087,7 +2065,7 @@ const LOGO='<svg class="fx-logo" viewBox="0 0 64 64" aria-hidden="true"><rect wi
 const CI={'Çok Satanlar':'🔥','Kampanyalar':'🏷️','Yeniler':'✨','Dudak':'💄','Yüz':'🧴','Göz':'👁️','Cilt Bakımı':'🌿','Setler':'🎁','Parfüm':'🌸','Aksesuar':'💎'};
 const waNum=()=>String(SETTINGS.whatsapp||'905427998545').replace(/\D/g,'').replace(/^0/,'90');
 const insta=()=>String(SETTINGS.instagram||'fobera_kozmetik').replace(/^@|https?:\/\/(www\.)?instagram\.com\//g,'').replace(/\/$/,'');
-const PGS=[['hakkimizda','Hakkımızda'],['iletisim','İletişim'],['sss','Sık sorulan sorular'],['iade','İade ve teslimat'],['kvkk','KVKK'],['cerez','Çerez politikası']];
+const PGS=[['hakkimizda','Hakkımızda'],['iletisim','İletişim'],['sss','Sık sorulan sorular'],['iade','Teslimat ve iade şartları'],['gizlilik','Gizlilik sözleşmesi'],['mesafeli','Mesafeli satış sözleşmesi'],['kvkk','KVKK'],['cerez','Çerez politikası']];
 
 /* ---- ALT SAYFA ---- */
 window.__legacyFooter2=function(){
@@ -2246,11 +2224,18 @@ applySEO();
 (function(){
 const g=id=>document.getElementById(id);
 const DOM='https://foberakozmetik.com.tr',DT='FOBERA Kozmetik | Makyaj, Cilt Bakımı ve Parfüm Online Alışveriş',DD='FOBERA Kozmetik: ruj, fondöten, göz makyajı, cilt bakımı ve parfümde orijinal ürünler, uygun fiyat, hızlı kargo ve kolay iade. Hemen alışveriş yapın.';
-const R={hakkimizda:'/hakkimizda',iletisim:'/iletisim',sss:'/sss',iade:'/iade-ve-teslimat',kvkk:'/kvkk',cerez:'/cerez-politikasi',iadeformu:'/iade-talebi'};
-const TT={hakkimizda:'Hakkımızda',iletisim:'İletişim',sss:'Sık Sorulan Sorular',iade:'İade ve Teslimat',kvkk:'KVKK Aydınlatma Metni',cerez:'Çerez Politikası',iadeformu:'İade / Değişim Talebi'};
-const DS={hakkimizda:'FOBERA Kozmetik hakkında: orijinal makyaj ve cilt bakımı ürünleri, güvenli alışveriş ve müşteri memnuniyeti odaklı hizmet.',iletisim:'FOBERA Kozmetik iletişim bilgileri, WhatsApp, telefon, e-posta ve mesaj formu.',sss:'Sipariş, ödeme, kargo, iade ve ürünler hakkında sık sorulan sorular ve yanıtları.',iade:'FOBERA Kozmetik teslimat süreleri, kargo ücreti, 14 gün cayma hakkı, iade ve değişim koşulları.',kvkk:'FOBERA Kozmetik KVKK aydınlatma metni: kişisel verilerin işlenmesi, aktarımı ve haklarınız.',cerez:'FOBERA Kozmetik çerez ve tarayıcı depolaması politikası.',iadeformu:'Online iade ve değişim talebi oluşturun.'};
-const PGS=[['hakkimizda','Hakkımızda'],['iletisim','İletişim'],['sss','Sık sorulan sorular'],['iade','İade ve teslimat'],['kvkk','KVKK'],['cerez','Çerez politikası']];
+const R={hakkimizda:'/hakkimizda',iletisim:'/iletisim',sss:'/sss',iade:'/iade-ve-teslimat',kvkk:'/kvkk',gizlilik:'/gizlilik-sozlesmesi',mesafeli:'/mesafeli-satis-sozlesmesi',cerez:'/cerez-politikasi',iadeformu:'/iade-talebi'};
+const TT={hakkimizda:'Hakkımızda',iletisim:'İletişim',sss:'Sık Sorulan Sorular',iade:'Teslimat ve İade Şartları',kvkk:'KVKK Aydınlatma Metni',gizlilik:'Gizlilik Sözleşmesi',mesafeli:'Mesafeli Satış Sözleşmesi',cerez:'Çerez Politikası',iadeformu:'İade / Değişim Talebi'};
+const DS={hakkimizda:'FOBERA Kozmetik hakkında: orijinal makyaj ve cilt bakımı ürünleri, güvenli alışveriş ve müşteri memnuniyeti odaklı hizmet.',iletisim:'FOBERA Kozmetik iletişim bilgileri, WhatsApp, telefon, e-posta ve mesaj formu.',sss:'Sipariş, ödeme, kargo, iade ve ürünler hakkında sık sorulan sorular ve yanıtları.',iade:'FOBERA Kozmetik teslimat ve iade şartları: teslimat süreleri, kargo ücreti, 14 gün cayma hakkı, iade ve değişim koşulları.',kvkk:'FOBERA Kozmetik KVKK aydınlatma metni: kişisel verilerin işlenmesi, aktarımı ve haklarınız.',cerez:'FOBERA Kozmetik çerez ve tarayıcı depolaması politikası.',gizlilik:'FOBERA Kozmetik gizlilik sözleşmesi: kişisel verilerin toplanması, kullanımı, ödeme güvenliği ve korunması.',mesafeli:'FOBERA Kozmetik mesafeli satış sözleşmesi ve ön bilgilendirme formu: ürün, fiyat, teslimat, cayma hakkı ve uyuşmazlık çözümü.',iadeformu:'Online iade ve değişim talebi oluşturun.'};
+const PGS=[['hakkimizda','Hakkımızda'],['iletisim','İletişim'],['sss','Sık sorulan sorular'],['iade','Teslimat ve iade şartları'],['gizlilik','Gizlilik sözleşmesi'],['mesafeli','Mesafeli satış sözleşmesi'],['kvkk','KVKK'],['cerez','Çerez politikası']];
 const firma=()=>SETTINGS.firma||'FOBERA Kozmetik',hours=()=>SETTINGS.hours||'Hafta içi 09:00 – 18:00';
+const legalRows=()=>{const S=SETTINGS;return[['Ticari unvan',S.unvan||S.firma||'FOBERA Kozmetik'],['Adres',S.adres],['Telefon',S.tel],['E-posta',S.mail],['Vergi dairesi',S.vergiDairesi],['Vergi numarası',S.vergiNo],['Mersis no',S.mersis]].filter(r=>r[1]);};
+const legalTable=()=>`<table class="fx-info">${legalRows().map(([a,b])=>`<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('')}</table>`;
+const ctLine=()=>[SETTINGS.mail,SETTINGS.tel].filter(Boolean).map(esc).join(' · ')||'Sitemizdeki iletişim sayfası';
+const plink=(k,t)=>`<a href="${R[k]}" onclick="event.preventDefault();UI.openPage('${k}')">${t}</a>`;
+const payLogos=()=>`<div class="pl-row" aria-label="Kabul edilen ödeme yöntemleri"><svg class="pl" width="47" height="30" viewBox="0 0 60 38" role="img" aria-label="Visa"><title>Visa</title><rect width="60" height="38" rx="5" fill="#fff"/><text x="30" y="27" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="900" font-style="italic" fill="#1A1F71" letter-spacing="-.5">VISA</text></svg><svg class="pl" width="47" height="30" viewBox="0 0 60 38" role="img" aria-label="Mastercard"><title>Mastercard</title><rect width="60" height="38" rx="5" fill="#fff"/><clipPath id="fbmc"><circle cx="24" cy="19" r="11"/></clipPath><circle cx="24" cy="19" r="11" fill="#EB001B"/><circle cx="36" cy="19" r="11" fill="#F79E1B"/><circle cx="36" cy="19" r="11" fill="#FF5F00" clip-path="url(#fbmc)"/></svg><span class="pl-iz"><img class="pl" height="30" src="/iyzico-ile-ode.png" alt="iyzico ile Öde" loading="lazy" onerror="this.parentNode.classList.add('nf');this.remove()"><svg class="pl" width="98" height="30" viewBox="0 0 124 38" role="img" aria-label="iyzico ile Öde"><title>iyzico ile Öde</title><rect width="124" height="38" rx="5" fill="#fff"/><text x="10" y="25" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="800" fill="#1E64FF">iyzico</text><text x="70" y="24" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="700" fill="#555">ile Öde</text></svg></span></div>`;
+window.__payLogos=payLogos;
+
 const wn=()=>String(SETTINGS.whatsapp||'905427998545').replace(/\D/g,'').replace(/^0/,'90');
 const ig=()=>String(SETTINGS.instagram||'fobera_kozmetik').replace(/^@|https?:\/\/(www\.)?instagram\.com\//g,'').replace(/\/$/,'');
 const LG='<svg class="fx-logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" style="fill:var(--ac)"/><text x="32" y="45" font-family="Georgia,serif" font-size="38" font-weight="bold" fill="#fff" text-anchor="middle">F</text></svg>';
@@ -2281,15 +2266,46 @@ const FAQ=()=>[
 const PAGES={
 hakkimizda:()=>`<div class="fx-hero"><small>HAKKIMIZDA</small><h1>Güzelliğin zarif hali</h1><p>${esc(SETTINGS.about||`${firma()}; makyaj, cilt bakımı ve parfümde sevdiğiniz ürünleri tek yerde, güvenle alışveriş edebileceğiniz bir kozmetik markasıdır.`)}</p></div>
 <div class="fx-cards"><div><i>✨</i><b>Orijinal ürün</b><p>Tüm ürünlerimiz orijinaldir ve özenle paketlenerek gönderilir.</p></div><div><i>🚚</i><b>Hızlı kargo</b><p>Siparişleriniz hazırlanır ve anlaşmalı kargo ile yola çıkar.</p></div><div><i>↩️</i><b>Kolay iade</b><p>14 gün cayma hakkı ve online iade talebi ile rahat alışveriş.</p></div><div><i>🔒</i><b>Güvenli alışveriş</b><p>Kişisel verileriniz KVKK kapsamında korunur.</p></div></div>
-<h3>Biz kimiz?</h3><p>Amacımız herkesin kendine uygun ürünü kolayca bulabilmesi. Ton seçimi, içerik bilgisi ve canlı destekle alışveriş deneyiminizi baştan sona kolaylaştırıyoruz.</p><h3>Değerlerimiz</h3><ul><li>Şeffaflık: net fiyat, açık içerik bilgisi</li><li>Güven: orijinal ürün, güvenli ödeme</li><li>Hizmet: hızlı yanıt, kolay iade</li></ul>`,
+<h3>Biz kimiz?</h3><p>Amacımız herkesin kendine uygun ürünü kolayca bulabilmesi. Ton seçimi, içerik bilgisi ve canlı destekle alışveriş deneyiminizi baştan sona kolaylaştırıyoruz.</p><h3>Değerlerimiz</h3><ul><li>Şeffaflık: net fiyat, açık içerik bilgisi</li><li>Güven: orijinal ürün, güvenli ödeme</li><li>Hizmet: hızlı yanıt, kolay iade</li></ul><h3>Perakende ve toptan satış</h3><p>Ürünlerimizi tekli olarak satın alabileceğiniz gibi, adetli (toptan) fiyatlarla da alabilirsiniz. Adet fiyatları ve varsa minimum alım adedi ürün sayfasında açıkça gösterilir; tutar sipariş özetinde ödeme öncesinde net olarak görünür.</p><h3>Firma bilgilerimiz</h3>${legalTable()}<p>Sorularınız için: ${ctLine()}. ${plink('iletisim','İletişim sayfası')} üzerinden bize yazabilirsiniz.</p>`,
 iletisim:()=>{const w=wn();return`<div class="fx-hero"><small>İLETİŞİM</small><h1>Size yardımcı olalım</h1><p>Çalışma saatleri: ${esc(hours())}. Canlı destek ve WhatsApp ile en hızlı yanıtı alırsınız.</p></div>
 <div class="fx-contact">${SETTINGS.tel?`<a href="tel:${esc(String(SETTINGS.tel).replace(/\s/g,''))}"><i>📞</i><span><small>Telefon</small>${esc(SETTINGS.tel)}</span></a>`:''}${w?`<a href="https://wa.me/${w}" target="_blank" rel="noopener"><i>💬</i><span><small>WhatsApp</small>Mesaj gönder</span></a>`:''}${SETTINGS.mail?`<a href="mailto:${esc(SETTINGS.mail)}"><i>✉️</i><span><small>E-posta</small>${esc(SETTINGS.mail)}</span></a>`:''}<a href="https://instagram.com/${esc(ig())}" target="_blank" rel="noopener"><i>📷</i><span><small>Instagram</small>@${esc(ig())}</span></a>${SETTINGS.adres?`<div><i>📍</i><span><small>Adres</small>${esc(SETTINGS.adres)}</span></div>`:''}<a href="#" onclick="event.preventDefault();UI.openChat()"><i>🎧</i><span><small>Canlı destek</small>Şimdi yaz</span></a></div>
 <h3>Bize yazın</h3><form class="fx-form" style="margin:0" onsubmit="UI.submitContact(event)"><div class="row"><div><label>Ad soyad *</label><input class="f" name="name" maxlength="80" required></div><div><label>Telefon</label><input class="f" name="phone" type="tel" maxlength="20"></div></div><label>E-posta *</label><input class="f" name="email" type="email" maxlength="100" required><label>Konu</label><select class="f" name="subject"><option>Sipariş</option><option>Ürün bilgisi</option><option>İade / değişim</option><option>İş birliği</option><option>Diğer</option></select><label>Mesajınız *</label><textarea class="f" name="message" maxlength="1500" required></textarea><input name="hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><button class="btn ac block" style="margin-top:12px;padding:14px" id="ctBtn">Mesajı gönder</button></form>`;},
 sss:()=>`<div class="fx-hero"><small>YARDIM</small><h1>Sık sorulan sorular</h1><p>Aradığınızı bulamazsanız canlı destek ekibimize yazabilirsiniz.</p></div><input class="f" placeholder="Soru ara…" oninput="UI.faqFilter(this.value)" style="margin-bottom:6px"><div class="fx-faq" id="faqBox">${FAQ().map(([h,L])=>`<h3>${h}</h3>`+L.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')).join('')}</div>`,
-iade:()=>`<div class="fx-hero"><small>TESLİMAT & İADE</small><h1>İade ve teslimat koşulları</h1><p>Mesafeli satış mevzuatına uygun, şeffaf ve kolay süreç.</p></div><div class="fx-cards"><div><i>📦</i><b>Hazırlık</b><p>Siparişler genellikle 1-3 iş günü içinde kargoya verilir.</p></div><div><i>🚚</i><b>Kargo</b><p>${TL(freeLimit())} üzeri ücretsiz; altı ${TL(shipFee())}.</p></div><div><i>↩️</i><b>Cayma</b><p>Teslimden itibaren 14 gün.</p></div></div>
-<h3>Teslimat</h3><ul><li>Siparişler anlaşmalı kargo firmaları ile gönderilir, takip numarası e-posta ile paylaşılır.</li><li>Teslimat sırasında paketi kontrol edin; hasar varsa kargo görevlisine tutanak tutturun.</li><li>Teslimat süresi bölgeye göre değişebilir.</li></ul>
-<h3>Cayma hakkı ve iade</h3><ul><li>Ürünü teslim aldığınız tarihten itibaren 14 gün içinde gerekçe göstermeden iade edebilirsiniz.</li><li>Ürün kullanılmamış, ambalajı açılmamış ve yeniden satılabilir durumda olmalıdır.</li><li>Hijyen ve sağlık nedeniyle ambalajı açılmış kozmetik ürünler iade kapsamı dışındadır.</li><li>Hasarlı, eksik veya yanlış ürün durumunda kargo ücreti tarafımızca karşılanır.</li></ul>
-<h3>İade nasıl yapılır?</h3><ul><li>"İade talebi oluştur" formunu doldurun.</li><li>Ekibimiz talebinizi inceleyip sizinle iletişime geçer.</li><li>Onaylanan iadelerde ürün bize ulaştıktan sonra ödemeniz aynı yöntemle iade edilir.</li></ul>`,
+iade:()=>`<div class="fx-hero"><small>TESLİMAT & İADE</small><h1>Teslimat ve İade Şartları</h1><p>Mesafeli satış mevzuatına uygun, şeffaf ve kolay süreç.</p></div><div class="fx-cards"><div><i>📦</i><b>Hazırlık</b><p>Siparişler genellikle 1-3 iş günü içinde kargoya verilir.</p></div><div><i>🚚</i><b>Kargo</b><p>${TL(freeLimit())} üzeri ücretsiz; altı ${TL(shipFee())}.</p></div><div><i>↩️</i><b>Cayma</b><p>Teslimden itibaren 14 gün.</p></div></div>
+<h3>1. Teslimat</h3><ul><li>Siparişler, ödemenin onaylanmasından (havale/EFT'de ödemenin hesabımıza ulaşmasından) sonra genellikle 1-3 iş günü içinde anlaşmalı kargo firması ile gönderilir.</li><li>Teslimat süresi bölgeye göre değişir; yasal azami teslim süresi sipariş tarihinden itibaren 30 gündür.</li><li>Kargo ücreti: ${TL(freeLimit())} ve üzeri siparişlerde ücretsiz, altındaki siparişlerde ${TL(shipFee())}. Tutar, ödeme öncesinde sipariş özetinde gösterilir.</li><li>Kargo takip numarası e-posta ile paylaşılır ve <a href="/siparis-takip">Sipariş takibi</a> sayfasından sorgulanabilir.</li><li>Teslimatlar Türkiye içindeki adreslere yapılır. Eksik veya hatalı adres nedeniyle oluşan gecikmelerden satıcı sorumlu değildir.</li></ul>
+<h3>2. Teslim alırken kontrol</h3><ul><li>Paketi kargo görevlisinin yanında kontrol edin. Ezik, yırtık, ıslak veya hasarlı pakette tutanak tutturun ve teslim almayın.</li><li>Eksik, hasarlı veya yanlış ürün gelirse en kısa sürede bize ulaşın; değişim veya iade ücretsiz yapılır.</li></ul>
+<h3>3. Cayma hakkı</h3><ul><li>Ürünü teslim aldığınız tarihten itibaren 14 gün içinde, herhangi bir gerekçe göstermeden cayma hakkınızı kullanabilirsiniz.</li><li>Cayma bildirimini "İade talebi oluştur" formu, e-posta veya telefon ile yapabilirsiniz.</li><li>Ürün kullanılmamış, ambalajı açılmamış, mühür ve bant gibi koruyucu unsurları bozulmamış ve yeniden satılabilir durumda; fatura ve tüm parçalarıyla birlikte gönderilmelidir.</li></ul>
+<h3>4. İade edilemeyen ürünler</h3><p>Mesafeli Sözleşmeler Yönetmeliği uyarınca, teslimden sonra ambalajı, bandı veya mührü açılmış ve iadesi sağlık ve hijyen açısından uygun olmayan ürünler (açılmış ruj, rimel, fondöten, parfüm, cilt bakım ürünleri vb.) cayma hakkı kapsamı dışındadır. Ayıplı (hatalı veya bozuk) ürüne ilişkin yasal haklarınız saklıdır.</p>
+<h3>5. İade nasıl yapılır?</h3><ul><li>1) "İade talebi oluştur" formunu doldurun veya bize e-posta / WhatsApp ile yazın.</li><li>2) Talebiniz incelenir ve size iade adresi ile kargo bilgisi iletilir.</li><li>3) Ürünü 14 gün içinde faturası ve koruyucu ambalajıyla birlikte gönderin.</li><li>4) Ürün bize ulaşıp kontrol edildikten sonra ödemeniz iade edilir.</li></ul>
+<h3>6. Ücret iadesi</h3><ul><li>Bedel iadesi, cayma bildiriminin tarafımıza ulaşmasından itibaren en geç 14 gün içinde, ödemede kullandığınız yöntemle yapılır.</li><li>Kredi/banka kartı iadelerinin hesabınıza yansıma süresi bankanıza göre değişebilir.</li><li>Havale/EFT ile yapılan ödemeler, bildireceğiniz IBAN'a iade edilir.</li></ul>
+<h3>7. İade kargo ücreti</h3><ul><li>Cayma hakkı kapsamındaki iadelerde iade kargo bedeli alıcıya aittir.</li><li>Hasarlı, hatalı veya yanlış gönderilen ürünlerde iade kargo bedeli satıcıya aittir.</li></ul>
+<h3>8. Sipariş iptali</h3><p>Kargoya verilmemiş siparişlerinizi iptal etmek için bize ulaşın; ödemeniz iade edilir. Kargoya verilen siparişlerde cayma hakkı süreci uygulanır.</p>
+<h3>9. Adetli (toptan) siparişler</h3><p>Adetli (toptan) fiyatla verilen siparişler de bu şartlara tabidir. Ürün sayfasında belirtilen adet fiyatları ve varsa minimum alım adedi sipariş özetinde gösterilir.</p>
+<h3>İletişim</h3><p>${ctLine()}</p><p>Ayrıca bkz. ${plink('mesafeli','Mesafeli Satış Sözleşmesi')} · ${plink('gizlilik','Gizlilik Sözleşmesi')}</p>`,
+gizlilik:()=>`<div class="fx-hero"><small>YASAL</small><h1>Gizlilik Sözleşmesi</h1><p>Kişisel bilgilerinizin nasıl toplandığı, kullanıldığı ve korunduğu hakkında bilgilendirme.</p></div>
+<p>Bu Gizlilik Sözleşmesi, ${esc(firma())} (“Satıcı”) tarafından işletilen web sitesini kullanan ziyaretçi ve müşterilerin (“Kullanıcı”) kişisel verilerinin korunmasına ilişkin esasları düzenler. Siteyi kullanarak ve sipariş vererek bu sözleşmeyi okuduğunuzu ve kabul ettiğinizi beyan edersiniz.</p>
+<h3>1. Satıcı bilgileri</h3>${legalTable()}
+<h3>2. Topladığımız bilgiler</h3><ul><li>Kimlik ve iletişim bilgileri: ad soyad, telefon, e-posta, teslimat ve fatura adresi</li><li>Sipariş bilgileri: satın alınan ürünler, tutar, ödeme yöntemi, sipariş ve kargo durumu</li><li>Destek kayıtları: iletişim formu, canlı destek ve iade talebi mesajları</li><li>Teknik bilgiler: tarayıcı türü, cihaz ve IP adresi gibi güvenlik ve performans amaçlı kayıtlar</li><li>Tarayıcı depolaması: sepet, favoriler ve tercihler (ayrıntılar için ${plink('cerez','Çerez Politikası')})</li></ul>
+<h3>3. Bilgilerin kullanım amacı</h3><ul><li>Siparişin alınması, hazırlanması, teslim edilmesi ve faturalandırılması</li><li>Ödemenin alınması, iade ve cayma süreçlerinin yürütülmesi</li><li>Müşteri desteği sağlanması ve taleplerinize yanıt verilmesi</li><li>Yasal yükümlülüklerin yerine getirilmesi, dolandırıcılığın önlenmesi ve site güvenliğinin sağlanması</li><li>İzniniz varsa kampanya ve bülten iletilerinin gönderilmesi (dilediğiniz zaman abonelikten çıkabilirsiniz)</li></ul>
+<h3>4. Ödeme güvenliği</h3><p>Kredi/banka kartı bilgileriniz Satıcı tarafından görülmez ve sunucularımızda saklanmaz. Kart ödemeleri, lisanslı ödeme kuruluşu iyzico'nun güvenli ödeme altyapısı üzerinden, şifreli (SSL/TLS) bağlantıyla alınır. Havale/EFT ödemelerinde yalnızca ödeme bildirimi için gerekli bilgiler tutulur.</p>
+<h3>5. Bilgilerin paylaşılması</h3><p>Kişisel verileriniz satılmaz ve kiralanmaz. Yalnızca hizmetin gereği olarak ve gerekli ölçüde şu taraflarla paylaşılır:</p><ul><li>Kargo ve kurye firmaları (teslimat için)</li><li>Ödeme kuruluşu ve bankalar (ödemenin alınması ve iadesi için)</li><li>Muhasebe ve e-fatura hizmet sağlayıcıları</li><li>Kanunen yetkili kamu kurum ve kuruluşları</li></ul>
+<h3>6. Saklama süresi</h3><p>Verileriniz, işleme amacı için gerekli süre ve ilgili mevzuatta öngörülen saklama süreleri boyunca tutulur; süre sonunda silinir, yok edilir veya anonim hale getirilir.</p>
+<h3>7. Güvenlik tedbirleri</h3><p>Verilerinizi yetkisiz erişim, kayıp ve kötüye kullanıma karşı korumak için makul teknik ve idari tedbirler uygulanır. Site, HTTPS (SSL) ile şifreli olarak sunulur. Ancak internet üzerinden yapılan hiçbir iletimin tamamen risksiz olduğu garanti edilemez.</p>
+<h3>8. Çocukların gizliliği</h3><p>Sitemiz 18 yaşından küçüklere yönelik değildir. Reşit olmayanların bilgilerini bilerek toplamayız; böyle bir durum fark ederseniz bize bildirin, bilgiler silinecektir.</p>
+<h3>9. Haklarınız</h3><p>6698 sayılı Kişisel Verilerin Korunması Kanunu'nun 11. maddesi kapsamında verilerinizin işlenip işlenmediğini öğrenme, bilgi talep etme, düzeltme, silme ve itiraz haklarına sahipsiniz. Ayrıntılar için ${plink('kvkk','KVKK Aydınlatma Metni')}'ni inceleyebilir, taleplerinizi aşağıdaki iletişim bilgilerinden iletebilirsiniz.</p>
+<h3>10. Değişiklikler</h3><p>Bu sözleşme gerektiğinde güncellenebilir. Güncel metin her zaman bu sayfada yayımlanır.</p>
+<h3>11. İletişim</h3><p>${ctLine()}</p>`,
+mesafeli:()=>`<div class="fx-hero"><small>ÖN BİLGİLENDİRME FORMU & SÖZLEŞME</small><h1>Mesafeli Satış Sözleşmesi</h1><p>6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği kapsamında ön bilgilendirme ve sözleşme metni.</p></div>
+<h3>Madde 1 – Taraflar</h3><p><b>SATICI</b></p>${legalTable()}<p><b>ALICI</b><br>Sipariş sırasında formda beyan ettiği ad soyad, teslimat/fatura adresi, telefon ve e-posta bilgilerine sahip kişidir. Alıcı bilgileri sipariş özetinde ve sipariş onayında yer alır.</p>
+<h3>Madde 2 – Sözleşmenin konusu</h3><p>İşbu sözleşmenin konusu, Alıcı'nın Satıcı'ya ait web sitesinden elektronik ortamda sipariş verdiği, nitelikleri ve satış fiyatı sipariş özetinde belirtilen ürünlerin satışı ve teslimi ile ilgili olarak 6502 sayılı Tüketicinin Korunması Hakkında Kanun ve Mesafeli Sözleşmeler Yönetmeliği hükümleri uyarınca tarafların hak ve yükümlülüklerinin belirlenmesidir.</p>
+<h3>Madde 3 – Ürün, fiyat ve ödeme bilgileri</h3><ul><li>Ürünün adı, rengi/tonu, adedi, KDV dahil satış fiyatı ve kargo ücreti sipariş özetinde yer alır; bu bilgiler ön bilgilendirme kapsamındadır.</li><li>Ürün sayfasında belirtilen adetli (toptan) fiyat uygulanıyorsa, sepetteki adede göre hesaplanan tutar sipariş özetinde gösterilir ve sözleşme bedelini oluşturur.</li><li>Ödeme yöntemleri: kredi/banka kartı (ödeme kuruluşu aracılığıyla) ve havale/EFT. Kart bilgileri Satıcı tarafından saklanmaz.</li><li>Fiyatlar ve kampanyalar değişebilir; sipariş anındaki fiyat geçerlidir.</li></ul>
+<h3>Madde 4 – Teslimat</h3><ul><li>Ürünler, ödemenin onaylanmasından sonra Alıcı'nın bildirdiği teslimat adresine anlaşmalı kargo firması ile gönderilir.</li><li>Teslimat süresi, sipariş tarihinden itibaren en geç 30 gündür. Satıcı ürünü genellikle 1-3 iş günü içinde kargoya verir.</li><li>Ürün stokta bulunmuyorsa veya teslim edilemiyorsa Alıcı bilgilendirilir; yapılmış bir ödeme varsa en geç 14 gün içinde iade edilir.</li><li>Alıcı, ürünü teslim alırken paketi kontrol etmeli; hasarlı paketi tutanak tutturarak teslim almamalıdır.</li><li>Teslimat masrafları sipariş özetinde belirtildiği şekilde ödenir. Detaylar için ${plink('iade','Teslimat ve İade Şartları')} sayfasına bakınız.</li></ul>
+<h3>Madde 5 – Genel hükümler</h3><ul><li>Alıcı, sipariş vermeden önce ürünün temel nitelikleri, satış fiyatı, ödeme ve teslimat bilgileri ile cayma hakkına ilişkin ön bilgileri okuyup bilgi sahibi olduğunu ve elektronik ortamda onayladığını kabul eder.</li><li>Alıcı, doğru ve eksiksiz teslimat bilgisi vermekle yükümlüdür; yanlış veya eksik adres nedeniyle oluşan gecikmelerden Satıcı sorumlu değildir.</li><li>Doğal afet, savaş, grev, kargo ağındaki aksamalar gibi mücbir sebepler nedeniyle teslimat gecikirse Satıcı Alıcı'yı bilgilendirir; Alıcı dilerse siparişi iptal edebilir.</li><li>Kişisel verilerin işlenmesine ilişkin esaslar ${plink('gizlilik','Gizlilik Sözleşmesi')} ve ${plink('kvkk','KVKK Aydınlatma Metni')}'nde yer almaktadır.</li></ul>
+<h3>Madde 6 – Cayma hakkı</h3><ul><li>Alıcı, ürünün teslim tarihinden itibaren 14 (on dört) gün içinde herhangi bir gerekçe göstermeksizin ve cezai şart ödemeksizin sözleşmeden cayma hakkına sahiptir.</li><li>Cayma bildirimi bu süre içinde Satıcı'ya yazılı olarak (sitedeki "İade talebi oluştur" formu, e-posta veya iletişim bilgilerindeki yöntemler) yapılır ve ürün 14 gün içinde Satıcı'ya gönderilir.</li><li>Ürün kullanılmamış, ambalajı açılmamış, koruyucu mühür/bant gibi unsurları bozulmamış ve yeniden satılabilir durumda; fatura ve tüm parçalarıyla iade edilmelidir.</li><li>Cayma bildiriminin ulaşmasından itibaren en geç 14 gün içinde ürün bedeli ve varsa teslimat masrafı, ödemede kullanılan yöntemle Alıcı'ya iade edilir.</li><li>Cayma hakkının kullanılmasında iade kargo bedeli Alıcı'ya aittir. Hasarlı, hatalı veya yanlış gönderilen ürünlerde iade kargo bedeli Satıcı'ya aittir.</li></ul>
+<h3>Madde 7 – Cayma hakkının kullanılamayacağı haller</h3><p>Mesafeli Sözleşmeler Yönetmeliği'nin 15. maddesi uyarınca; teslimden sonra ambalaj, bant, mühür, paket gibi koruyucu unsurları açılmış olan ve iadesi sağlık ve hijyen açısından uygun olmayan ürünlerde (kozmetik ve kişisel bakım ürünleri dahil) ile Alıcı'nın istekleri veya kişisel ihtiyaçları doğrultusunda hazırlanan ürünlerde cayma hakkı kullanılamaz. Ayıplı mala ilişkin yasal haklar saklıdır.</p>
+<h3>Madde 8 – Temerrüt</h3><p>Alıcı, kredi kartı ile yaptığı ödemelerde temerrüde düşmesi halinde, kart sahibi banka ile arasındaki kredi kartı sözleşmesi çerçevesinde faiz ödeyeceğini ve bankaya karşı sorumlu olacağını kabul eder.</p>
+<h3>Madde 9 – Uyuşmazlıkların çözümü</h3><p>İşbu sözleşmeden doğan uyuşmazlıklarda, Ticaret Bakanlığı tarafından her yıl ilan edilen parasal sınırlar dahilinde Alıcı'nın yerleşim yerindeki veya sözleşmenin yapıldığı yerdeki Tüketici Hakem Heyetleri, bu sınırları aşan hallerde Tüketici Mahkemeleri yetkilidir. Şikayet ve itirazlar için öncelikle Satıcı'ya başvurulabilir: ${ctLine()}</p>
+<h3>Madde 10 – Yürürlük</h3><p>Alıcı, sitede siparişi onayladığında işbu sözleşmenin tüm koşullarını kabul etmiş sayılır. Sözleşme, sipariş tarihinde elektronik ortamda kurulur; sözleşme metnine bu sayfadan her zaman ulaşılabilir.</p>`,
 kvkk:()=>`<div class="fx-hero"><small>YASAL</small><h1>KVKK Aydınlatma Metni</h1><p>6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında bilgilendirme.</p></div>
 <h3>1. Veri sorumlusu</h3><p>${esc(SETTINGS.firma||'FOBERA Kozmetik')}${SETTINGS.adres?` — ${esc(SETTINGS.adres)}`:''}${SETTINGS.mail?` — ${esc(SETTINGS.mail)}`:''}</p>
 <h3>2. İşlenen kişisel veriler</h3><ul><li>Kimlik ve iletişim: ad soyad, telefon, e-posta, adres</li><li>Müşteri işlem: sipariş, ödeme durumu, iade ve destek kayıtları</li><li>İşlem güvenliği: IP adresi, tarayıcı bilgisi</li></ul>
@@ -2303,7 +2319,7 @@ cerez:()=>`<div class="fx-hero"><small>YASAL</small><h1>Çerez politikası</h1><
 <h3>Yönetim</h3><p>Tarayıcı ayarlarınızdan çerezleri ve site verilerini silebilir veya engelleyebilirsiniz. Zorunlu verilerin silinmesi sepetinizin sıfırlanmasına yol açar.</p>
 <div class="fx-cta"><button class="btn o" onclick="localStorage.removeItem('fb_cookie');UI.cookieBar()">Tercihimi değiştir</button></div>`};
 const rich=t=>String(t).split(/\n{2,}/).map(p=>p.startsWith('## ')?`<h3>${esc(p.slice(3))}</h3>`:`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('');
-const MAP={'Hakkımızda':'hakkimizda','İletişim':'iletisim','Sıkça Sorulan Sorular':'sss','Sık Sorulan Sorular':'sss','İade':'iade','İade ve Teslimat':'iade','Çerez':'cerez','KVKK':'kvkk'};
+const MAP={'Gizlilik':'gizlilik','Mesafeli Satış':'mesafeli','Teslimat ve İade Şartları':'iade','Hakkımızda':'hakkimizda','İletişim':'iletisim','Sıkça Sorulan Sorular':'sss','Sık Sorulan Sorular':'sss','İade':'iade','İade ve Teslimat':'iade','Çerez':'cerez','KVKK':'kvkk'};
 UI.openPage=function(k){
   k=MAP[k]||k;if(k==='iadeformu')return UI.openReturn();if(!PAGES[k])k='hakkimizda';
   const cp=(SETTINGS.pages||{})[k],body=cp&&String(cp.body||'').trim()?`<div class="fx-hero"><small>${esc(TT[k].toUpperCase())}</small><h1>${esc(TT[k])}</h1></div>`+rich(cp.body):PAGES[k]();
@@ -2351,7 +2367,7 @@ addEventListener('scroll',()=>tt.classList.toggle('on',scrollY>700),{passive:tru
 })();
 function FO_LOGO(){return '<svg class="fx-logo" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" style="fill:var(--ac)"/><text x="32" y="45" font-family="Georgia,serif" font-size="38" font-weight="bold" fill="#fff" text-anchor="middle">F</text></svg>';}
 function FO_IG(){return String(SETTINGS.instagram||'fobera_kozmetik').replace(/^@|https?:\/\/(www\.)?instagram\.com\//g,'').replace(/\/$/,'');}
-function FO_PGS(){return [['hakkimizda','Hakkımızda'],['iletisim','İletişim'],['sss','Sık sorulan sorular'],['iade','İade ve teslimat'],['kvkk','KVKK'],['cerez','Çerez politikası']];}
+function FO_PGS(){return [['hakkimizda','Hakkımızda'],['iletisim','İletişim'],['sss','Sık sorulan sorular'],['iade','Teslimat ve iade şartları'],['gizlilik','Gizlilik sözleşmesi'],['mesafeli','Mesafeli satış sözleşmesi'],['kvkk','KVKK'],['cerez','Çerez politikası']];}
 function FO_HOURS(){return SETTINGS.hours||'Hafta içi 09:00 – 18:00';}
 function paintMenu(){
     const el=document.getElementById('menuList'); if(!el) return;
@@ -2394,6 +2410,9 @@ function paintMenu(){
         ${li('help','Sık sorulan sorular',"UI.openPage('sss')")}
         ${li('info','Hakkımızda',"UI.openPage('hakkimizda')")}
         ${li('mail','İletişim',"UI.openPage('iletisim')")}
+        ${li('info','Teslimat ve iade şartları',"UI.openPage('iade')")}
+        ${li('info','Gizlilik sözleşmesi',"UI.openPage('gizlilik')")}
+        ${li('info','Mesafeli satış sözleşmesi',"UI.openPage('mesafeli')")}
       </ul>
       <div style="height:30px;background:#fff"></div>`;
   }
@@ -2414,7 +2433,9 @@ function paintMenu(){
       <div class="bf-grid">
         <div class="bf-col"><h4>Hakkında</h4>
           <button onclick="UI.openPage('hakkimizda')">Hakkımızda</button>
-          <button onclick="UI.openPage('iade')">İade ve teslimat</button>
+          <button onclick="UI.openPage('iade')">Teslimat ve iade şartları</button>
+          <button onclick="UI.openPage('gizlilik')">Gizlilik sözleşmesi</button>
+          <button onclick="UI.openPage('mesafeli')">Mesafeli satış sözleşmesi</button>
           <button onclick="UI.openPage('kvkk')">KVKK</button>
           <button onclick="UI.openPage('cerez')">Çerez politikası</button></div>
         <div class="bf-col"><h4>Müşteri hizmetleri</h4>
@@ -2434,6 +2455,7 @@ function paintMenu(){
           <div class="bf-pay">${pays}</div></div>
       </div>
       <div class="bf-soc">${soc}</div>
+      ${window.__payLogos?window.__payLogos():''}
       <div class="bf-legal">${FO_PGS().map(([k,t])=>`<button onclick="UI.openPage('${k}')">${t}</button>`).join('')}</div>
       <div class="bf-bottom"><span>© ${new Date().getFullYear()} ${esc(SETTINGS.firma||'FOBERA Kozmetik')}. Tüm hakları saklıdır.</span><span>TR</span></div>
     </div>`;
@@ -2523,5 +2545,5 @@ document.body.insertAdjacentHTML('beforeend',`<button id="waw" onclick="UI.waTog
 <form class="wf" onsubmit="UI.waSend(event)"><input id="waTxt" placeholder="Mesajınızı yazın…" maxlength="400" autocomplete="off"><button aria-label="WhatsApp'ta gönder">➤</button></form><div class="wn">+90 542 799 85 45 · WhatsApp'ta devam edersiniz</div></div>`);
 setTimeout(()=>{try{if(!sessionStorage.getItem('fb_watip')){sessionStorage.setItem('fb_watip','1');$('waTip').classList.add('on');setTimeout(()=>$('waTip')?.classList.remove('on'),5200)}}catch(e){}},3500);
 </script>
-</body>
+<script>(function(){var h="<div id=\"trustRow\" class=\"trust-row\" aria-label=\"G\u00fcvenli al\u0131\u015fveri\u015f\">\n  <div class=\"trust-l\"><b>G\u00fcvenli al\u0131\u015fveri\u015f</b><small>\u00d6demeler iyzico altyap\u0131s\u0131yla SSL sertifikas\u0131 ile korunur. Kart bilgileriniz sitemizde saklanmaz.</small></div>\n  <div class=\"trust-logos\">\n    <span class=\"tr-card tr-visa\" aria-label=\"Visa\">VISA</span>\n    <span class=\"tr-card tr-mc\" aria-label=\"MasterCard\"><i></i><i></i></span>\n    <img class=\"tr-iz\" src=\"/iyzico-ile-ode.png\" alt=\"iyzico ile \u00f6de\" loading=\"lazy\" height=\"26\">\n  </div>\n  <nav class=\"trust-links\" aria-label=\"Yasal sayfalar\">\n    <a href=\"/hakkimizda\">Hakk\u0131m\u0131zda</a><a href=\"/iade-ve-teslimat\">Teslimat ve iade</a><a href=\"/gizlilik-sozlesmesi\">Gizlilik</a><a href=\"/mesafeli-satis-sozlesmesi\">Mesafeli sat\u0131\u015f</a><a href=\"/kvkk\">KVKK</a><a href=\"/cerez-politikasi\">\u00c7erezler</a><a href=\"/iletisim\">\u0130leti\u015fim</a>\n  </nav>\n</div>";function put(){var f=document.getElementById("ft");if(!f||document.getElementById("trustRow"))return;f.insertAdjacentHTML("beforeend",h);}put();var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(put,60);}).observe(document.body,{childList:true,subtree:true});})();</script></body>
 </html>

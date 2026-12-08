@@ -73,6 +73,17 @@ h3{font:600 15px Georgia,serif;margin:0 0 10px;color:#573b49}
 .skeleton{height:14px;border-radius:7px;background:#f7edf1;margin:10px 0}
 @media (max-width:640px){.form{grid-template-columns:1fr}.form .btn{width:100%}.grid2{grid-template-columns:1fr}.s{font-size:9px}.s i{width:26px;height:26px}.track::before,.track .fill{top:12px}.card{padding:16px}}
 </style>
+<style id="legal-css">
+.pl-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 0}
+.pl{display:block;height:30px;width:auto;border-radius:5px;background:#fff;border:1px solid rgba(0,0,0,.12)}
+.pl-iz{display:inline-flex}.pl-iz svg{display:none}.pl-iz.nf svg{display:block}
+#ft .pl-row{margin:26px 0 0;padding-top:22px;border-top:1px solid #333}
+.fx-page table.fx-info{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:14px}
+.fx-page table.fx-info td{padding:8px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
+.fx-page table.fx-info td:first-child{font-weight:700;white-space:nowrap;width:1%;padding-left:0}
+.legal-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:12.5px}
+.legal-links a{color:inherit;opacity:.75;text-decoration:underline}
+</style>
 </head>
 <body>
 <header><div class="top"><a class="brand" href="/">✿ FOBERA</a><a href="/" style="font-size:13px;font-weight:700;color:var(--pink-dark);text-decoration:none">Mağazaya dön</a></div></header>
@@ -190,5 +201,9 @@ $('lookup').addEventListener('submit',async ev=>{
 const q=new URLSearchParams(location.search);
 if(q.get('no')){$('orderNo').value=q.get('no').replace(/\D/g,'').slice(0,8); $('lookup').requestSubmit();}
 </script>
+<footer style="max-width:960px;margin:34px auto 22px;padding:20px 16px 0;border-top:1px solid rgba(0,0,0,.1);font:13px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;color:#77636d">
+<div style="display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center"><a href="/hakkimizda" style="color:inherit">Hakkımızda</a><a href="/iade-ve-teslimat" style="color:inherit">Teslimat ve iade şartları</a><a href="/gizlilik-sozlesmesi" style="color:inherit">Gizlilik sözleşmesi</a><a href="/mesafeli-satis-sozlesmesi" style="color:inherit">Mesafeli satış sözleşmesi</a><a href="/kvkk" style="color:inherit">KVKK</a></div>
+<div class="pl-row" style="justify-content:center"><svg class="pl" width="47" height="30" viewBox="0 0 60 38" role="img" aria-label="Visa"><title>Visa</title><rect width="60" height="38" rx="5" fill="#fff"/><text x="30" y="27" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="900" font-style="italic" fill="#1A1F71" letter-spacing="-.5">VISA</text></svg><svg class="pl" width="47" height="30" viewBox="0 0 60 38" role="img" aria-label="Mastercard"><title>Mastercard</title><rect width="60" height="38" rx="5" fill="#fff"/><clipPath id="fbmc"><circle cx="24" cy="19" r="11"/></clipPath><circle cx="24" cy="19" r="11" fill="#EB001B"/><circle cx="36" cy="19" r="11" fill="#F79E1B"/><circle cx="36" cy="19" r="11" fill="#FF5F00" clip-path="url(#fbmc)"/></svg><span class="pl-iz"><img class="pl" height="30" src="/iyzico-ile-ode.png" alt="iyzico ile Öde" loading="lazy" onerror="this.parentNode.classList.add('nf');this.remove()"><svg class="pl" width="98" height="30" viewBox="0 0 124 38" role="img" aria-label="iyzico ile Öde"><title>iyzico ile Öde</title><rect width="124" height="38" rx="5" fill="#fff"/><text x="10" y="25" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="800" fill="#1E64FF">iyzico</text><text x="70" y="24" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="700" fill="#555">ile Öde</text></svg></span></div>
+<div style="margin-top:12px">© FOBERA Kozmetik. Tüm hakları saklıdır.</div></footer>
 </body>
 </html>

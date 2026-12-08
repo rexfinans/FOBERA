@@ -189,6 +189,17 @@ body{font-size:13px;color:var(--text)}header{padding:8px 12px}.brand{font:700 15
 
 @media(min-width:900px){.wrap{max-width:1120px!important;padding-top:28px!important}.layout{grid-template-columns:minmax(0,1.55fr) minmax(340px,.85fr)!important;gap:24px!important}.sticky{position:sticky!important;top:18px}.card{padding:22px!important}.card h2{font-size:17px!important}.input{padding:12px 13px}}
 </style>
+<style id="legal-css">
+.pl-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:18px 0 0}
+.pl{display:block;height:30px;width:auto;border-radius:5px;background:#fff;border:1px solid rgba(0,0,0,.12)}
+.pl-iz{display:inline-flex}.pl-iz svg{display:none}.pl-iz.nf svg{display:block}
+#ft .pl-row{margin:26px 0 0;padding-top:22px;border-top:1px solid #333}
+.fx-page table.fx-info{width:100%;border-collapse:collapse;margin:8px 0 14px;font-size:14px}
+.fx-page table.fx-info td{padding:8px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
+.fx-page table.fx-info td:first-child{font-weight:700;white-space:nowrap;width:1%;padding-left:0}
+.legal-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:12.5px}
+.legal-links a{color:inherit;opacity:.75;text-decoration:underline}
+</style>
 </head>
 <body>
 
@@ -472,15 +483,17 @@ function render(){
         </div>
         ${false?`<div class="progress" aria-hidden="true"><i style="width:${pct}%"></i></div><p class="ship-hint">${tl(left)} daha eklersen kargo ücretsiz olur.</p>`:''}
 
-        <label class="agree"><input type="checkbox" id="agree"><span>Ön bilgilendirme formunu ve <a href="#" onclick="return false">satış koşullarını</a> okudum, teslimat ve fatura bilgilerimin doğru olduğunu onaylıyorum. <span class="req" style="color:var(--pink-dark)">*</span></span></label>
+        <label class="agree"><input type="checkbox" id="agree"><span><a href="/mesafeli-satis-sozlesmesi" target="_blank" rel="noopener">Ön bilgilendirme formunu ve mesafeli satış sözleşmesini</a>, <a href="/gizlilik-sozlesmesi" target="_blank" rel="noopener">gizlilik sözleşmesini</a> ve <a href="/iade-ve-teslimat" target="_blank" rel="noopener">teslimat ve iade şartlarını</a> okudum, teslimat ve fatura bilgilerimin doğru olduğunu onaylıyorum. <span class="req" style="color:var(--pink-dark)">*</span></span></label>
         <button class="btn-primary" id="submitOrder" type="button" ${(!defaultPay||missing.length)?'disabled':''}>Siparişi tamamla</button>
         <div class="secure">🔒 Kart bilgileriniz bu sitede tutulmaz; ödeme güvenli ödeme kuruluşunda alınır.</div>
+        <div class="pl-row" aria-label="Kabul edilen ödeme yöntemleri"><svg class="pl" width="47" height="30" viewBox="0 0 60 38" role="img" aria-label="Visa"><title>Visa</title><rect width="60" height="38" rx="5" fill="#fff"/><text x="30" y="27" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="900" font-style="italic" fill="#1A1F71" letter-spacing="-.5">VISA</text></svg><svg class="pl" width="47" height="30" viewBox="0 0 60 38" role="img" aria-label="Mastercard"><title>Mastercard</title><rect width="60" height="38" rx="5" fill="#fff"/><clipPath id="fbmc"><circle cx="24" cy="19" r="11"/></clipPath><circle cx="24" cy="19" r="11" fill="#EB001B"/><circle cx="36" cy="19" r="11" fill="#F79E1B"/><circle cx="36" cy="19" r="11" fill="#FF5F00" clip-path="url(#fbmc)"/></svg><span class="pl-iz"><img class="pl" height="30" src="/iyzico-ile-ode.png" alt="iyzico ile Öde" loading="lazy" onerror="this.parentNode.classList.add('nf');this.remove()"><svg class="pl" width="98" height="30" viewBox="0 0 124 38" role="img" aria-label="iyzico ile Öde"><title>iyzico ile Öde</title><rect width="124" height="38" rx="5" fill="#fff"/><text x="10" y="25" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="800" fill="#1E64FF">iyzico</text><text x="70" y="24" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="700" fill="#555">ile Öde</text></svg></span></div>
 
         <div class="trust">
           <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span><b>Güvenli ödeme</b>Kart verileriniz şifrelenir ve bizimle paylaşılmaz.</span></div>
           <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span><b>Kolay iade</b>Teslimattan itibaren 14 gün içinde koşulsuz iade.</span></div>
           <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="13" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></svg><span><b>Hızlı teslimat</b>Siparişin hazırlanıp kargoya verildiğinde takip numarası e-postanıza ve sipariş sayfanıza gelir.</span></div>
         </div>
+        <div class="legal-links"><a href="/hakkimizda" target="_blank" rel="noopener">Hakkımızda</a><a href="/iade-ve-teslimat" target="_blank" rel="noopener">Teslimat ve iade şartları</a><a href="/gizlilik-sozlesmesi" target="_blank" rel="noopener">Gizlilik sözleşmesi</a><a href="/mesafeli-satis-sozlesmesi" target="_blank" rel="noopener">Mesafeli satış sözleşmesi</a><a href="/kvkk" target="_blank" rel="noopener">KVKK</a></div>
       </section>
     </aside>
   </div>`;
