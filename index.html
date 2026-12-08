@@ -958,7 +958,6 @@ html body #ft .ftc a:hover{transform:translateY(-2px)!important;color:#fff!impor
 #waBox .wf button{width:48px;height:44px;border-radius:999px;border:0;background:#25d366;color:#fff;font-size:18px;font-weight:800}
 #waBox .wn{text-align:center;font-size:11px;color:#6b6b6b;padding:0 0 10px;background:#f6f6f6}
 body:has(.ov.on) #waw,body:has(.ov.on) #waTip{display:none}
-
 </style>
 <style id="tier-css">
 .tb{display:block;margin-top:4px;font-size:11px;color:#a8707f;font-weight:600;line-height:1.3}
@@ -983,8 +982,92 @@ body:has(.ov.on) #waw,body:has(.ov.on) #waTip{display:none}
 .fx-page table.fx-info td:first-child{font-weight:700;white-space:nowrap;width:1%;padding-left:0}
 .legal-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:12.5px}
 .legal-links a{color:inherit;opacity:.75;text-decoration:underline}
-.pkg-line{margin:10px 0 12px;font-weight:600;padding:10px 12px;border-radius:12px;background:#fff7fa;border:1px dashed #e7bfd0;font-size:14px;line-height:1.5}.pkg-line small{color:var(--mu)}
 </style>
+
+<style id="fobera-final-store-fixes">
+.tb.pkb{color:#b34f76;background:#fff3f7;border:1px solid #f2dce5;border-radius:8px;padding:5px 7px}
+.pack-options{margin:12px 0;padding:12px;border:1px solid var(--ln);border-radius:15px;background:#fff}
+.pack-title{font-weight:800;font-size:14px;margin-bottom:9px;color:var(--tx)}
+.pack-title small{display:block;font-size:11.5px;font-weight:400;color:var(--mu);margin-top:3px;line-height:1.4}
+.pack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px}
+.pack-option{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:10px;border:1px solid var(--ln);border-radius:12px;background:#fff;color:var(--tx);min-width:0}
+.pack-option b{font-size:12px}.pack-option strong{font-size:16px;color:var(--ac2)}.pack-option small{font-size:10.5px;color:var(--mu)}
+.pack-option.on{border-color:var(--ac);background:#fff3f7;box-shadow:0 0 0 2px #d94f8312}.pack-option:disabled{opacity:.45;cursor:not-allowed}
+.sel-price{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 11px;margin:8px 0;border-radius:12px;background:#fff4f7;border:1px solid var(--ln);font-size:12px}
+.sel-price span{color:var(--mu)}.sel-price b{font-size:16px;color:var(--tx)}.sel-price small{width:100%;color:var(--mu);font-size:11px}
+.no-rating{font-size:12px;color:var(--mu)}
+#revSec h4{color:var(--ac2)}
+#secInfo .ft-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+#secInfo .dt{width:100%;border-collapse:separate;border-spacing:0 6px}
+#secInfo .dt td{padding:10px 12px;background:#fff;border:0;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln);white-space:normal;overflow-wrap:anywhere}
+#secInfo .dt td:first-child{width:38%;font-weight:700;color:var(--mu);border-left:1px solid var(--ln);border-radius:10px 0 0 10px}
+#secInfo .dt td:last-child{border-right:1px solid var(--ln);border-radius:0 10px 10px 0}
+#secInfo .feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:7px;list-style:none;padding:0}
+#secInfo .feat li{background:#fff5f8;border:1px solid var(--ln);border-radius:10px;padding:9px 11px;font-size:12px}
+.fx-share{display:flex;justify-content:flex-start;margin:10px 0 4px;padding:0;border:0}
+.fx-share .share-only{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:9px 16px;border-radius:999px;border:1px solid var(--ln);background:var(--s2);color:var(--tx);font-size:13px;font-weight:800}
+.fx-share .share-only:active{transform:scale(.98)}
+.floating-cart{border-radius:999px!important;padding:8px 10px 8px 12px!important;max-width:520px;box-shadow:0 12px 34px rgba(50,25,40,.22)!important}
+.floating-cart .fc-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:#fff;color:var(--tx);font-size:17px}
+.floating-cart span#floatCartCount{display:grid;place-items:center;min-width:25px;height:25px;padding:0 5px;border-radius:50%;font-weight:800}
+.floating-cart em{border-radius:999px!important;padding:11px 16px!important}
+:is(.dr .x,.qv .qx,.qx,.ch-x,.pd-hdr .ib[aria-label="Kapat"],.mc h2 button,[aria-label="Kapat"].x){display:inline-grid!important;place-items:center!important;flex:none!important;font-family:Arial,sans-serif!important;font-weight:400!important;line-height:1!important;letter-spacing:0!important;text-align:center!important;text-indent:0!important;padding:0!important;transform:none!important;vertical-align:middle!important}
+@media(max-width:560px){
+ .pack-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pack-option{padding:9px}
+ .pack-option strong{font-size:15px}
+ #secInfo .dt td{padding:8px}
+ #secInfo .dt td:first-child{width:35%}
+ .floating-cart{left:10px!important;right:10px!important;bottom:calc(10px + env(safe-area-inset-bottom,0px))!important}
+ .floating-cart em{padding:10px 12px!important;font-size:12px}
+}
+</style>
+
+
+<style id="fobera-final-cart-polish">
+.buybar{display:flex!important;z-index:85;box-shadow:0 -8px 26px rgba(60,30,45,.12)}
+.buybar .btn.ac{background:linear-gradient(135deg,#dc4f86,#b82d68);color:#fff;border-radius:13px;box-shadow:0 7px 18px rgba(194,52,111,.2);min-height:48px;transition:transform .18s,box-shadow .18s}
+.buybar .btn.ac:active{transform:scale(.97)}
+.buybar .btn.ac.added{animation:cartPop .42s cubic-bezier(.2,1.6,.4,1);background:linear-gradient(135deg,#27865e,#176c49)}
+@keyframes cartPop{0%{transform:scale(.92)}55%{transform:scale(1.045)}100%{transform:scale(1)}}
+.buy{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;gap:10px!important}.buy .qt{min-width:0}.buy .btn{min-width:0!important;white-space:normal}
+.pack-options{margin:14px 0;padding:14px;border:1px solid var(--ln);border-radius:14px;background:#fffafd}.pack-option{min-width:0}.pack-option strong{color:#b8326e}.pack-option.on{border-color:#d94f83!important;background:#fff0f5!important;box-shadow:0 0 0 2px rgba(217,79,131,.1)}
+#buybarPrice{font-variant-numeric:tabular-nums}.buybar .bp{min-width:0}.buybar .bp b{overflow-wrap:anywhere}
+.dr .x,.lb-x,.wh .wh button{display:grid;place-items:center;line-height:1;font-family:Arial,sans-serif;font-weight:400;text-align:center}
+@media(min-width:900px){.buybar{display:flex!important}}
+@media(max-width:560px){.buybar{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));gap:8px}.buybar .btn{padding:12px 14px;font-size:13px}.buy{grid-template-columns:1fr!important}.buy .qt{width:100%}}
+</style>
+
+<style id="fobera-close-icon-alignment">
+button.x,button.qx,button.lb-x,button.ch-x,.fo-cats-h button,.mc h2 button{display:inline-grid;place-items:center;line-height:1!important;padding:0!important;font-family:Arial,sans-serif!important;font-weight:400!important;font-style:normal;vertical-align:middle;transform:none!important;text-align:center}
+button.x,button.qx,button.lb-x,button.ch-x{font-size:23px}
+</style>
+
+<style id="fobera-final-price-and-quantity">
+/* Normal fiyatı üstte çizili, güncel fiyatı altta belirgin göster */
+.pi .pr{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin:12px 0 12px}
+.pi .pr .was{order:0;font-size:14px;color:#98878e;text-decoration:line-through;line-height:1.2}
+.pi .pr .now{order:1;font-size:27px;line-height:1.18;font-weight:800;color:#493640}
+.pi .pr .off{order:2;margin-top:4px;background:#27845e;color:#fff;border-radius:7px;padding:4px 9px;font-size:12px}
+.p .in .price{display:flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.3}
+.p .in .price .old{order:0;font-size:11px}
+.p .in .price .now-price{order:1;font-size:15px;font-weight:800;color:#493640}
+.buy.buy-quantity-only{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:14px 0 10px}
+.quantity-label{font-size:12px;font-weight:700;color:var(--mu)}
+.buy-quantity-only .qt{width:min(100%,230px);height:48px;border:1px solid #e9dce1;border-radius:14px;background:#fff;display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;overflow:hidden;box-shadow:0 2px 8px rgba(70,35,50,.04)}
+.buy-quantity-only .qt button{width:100%;height:100%;font-size:21px;font-weight:700;color:#bd3e70;background:#fff;transition:background .16s,color .16s}
+.buy-quantity-only .qt button:active{background:#fbe8ef;color:#8f2853}
+.buy-quantity-only .qt .qin{width:100%;min-width:0;height:100%;border:0!important;outline:0!important;background:#fff;text-align:center;font-size:17px;font-weight:800;color:#493640;box-shadow:none!important;appearance:textfield;-moz-appearance:textfield}
+.buy-quantity-only .qt .qin::-webkit-outer-spin-button,.buy-quantity-only .qt .qin::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.buybar .bp{display:flex;flex-direction:column;align-items:flex-start;gap:1px;line-height:1.25}
+.buybar .bp s{order:0;color:#92828a;font-size:12px}
+.buybar .bp b{order:1;font-size:21px;font-weight:800;color:#493640}
+.buybar .btn.ac{background:linear-gradient(135deg,#d94f83,#b9376a)!important;color:#fff!important;border-radius:14px!important;box-shadow:0 7px 18px rgba(194,52,111,.2)!important}
+.buybar .btn.ac:active{transform:scale(.97)}
+.buy-actions{display:flex;gap:8px;margin:2px 0 12px}.buy-now{width:100%;min-height:43px;background:linear-gradient(135deg,#d94f83,#b9376a)!important;color:#fff!important;border-radius:12px!important;font-weight:800}.buy-now:disabled{opacity:.45;cursor:not-allowed}.buy-quantity-only .qt{max-width:230px}.buy-quantity-only .qt button{font-size:20px}
+@media(max-width:560px){.pi .pr .now{font-size:25px}.buy-quantity-only .qt{width:100%;max-width:220px}.buy-quantity-only .btn{width:100%}.buy-actions{margin-top:8px}.buy-now{min-height:42px;font-size:14px}}
+</style>
+
 </head>
 <body>
 <noscript><h1>FOBERA Kozmetik</h1><p>Makyaj, cilt bakımı ve parfüm ürünleri. Alışveriş için lütfen JavaScript'i etkinleştirin.</p></noscript>
@@ -1040,7 +1123,7 @@ body:has(.ov.on) #waw,body:has(.ov.on) #waTip{display:none}
 <div class="ov" id="ov-page"><div class="dr full" style="padding:0"><div id="pageBody" style="padding:20px;overflow-y:auto;flex:1"></div></div></div>
 <div class="ov" id="ov-product"><div class="pd" id="productBody"></div></div>
 
-<button id="floatingCart" class="floating-cart" onclick="UI.open('cart')" aria-label="Sepete git"><span id="floatCartCount">0</span><div class="fi"><small>Sepet toplamı</small><b id="floatTotal">0,00 ₺</b></div><em>Sepete git</em></button>
+<button id="floatingCart" class="floating-cart" onclick="UI.open('cart')" aria-label="Sepete git"><span class="fc-icon" aria-hidden="true">🛍</span><span id="floatCartCount">0</span><div class="fi"><small>Sepet toplamı</small><b id="floatTotal">0,00 ₺</b></div><em>Sepete git</em></button>
 <div class="ov" id="ov-chat" onclick="UI.closeOv(event)"><div class="dr r chat-panel"><button class="x" onclick="UI.closeAll()">×</button><h3>FOBERA Canlı Destek</h3><p class="chat-intro">Sorunuzu yazın, destek ekibimiz size buradan yanıt versin.</p><div id="chatMessages" class="chat-messages"></div><form class="chat-compose" onsubmit="UI.sendChat(event)"><input id="chatInput" maxlength="1000" placeholder="Mesajınızı yazın…" required><button class="btn ac" type="submit">Gönder</button></form></div></div>
 <div class="ov" id="ov-quick" onclick="UI.closeOv(event)"><div class="qv" id="quickBody"></div></div>
 <div id="lb"></div>
@@ -1078,9 +1161,13 @@ const DEFAULT_CARRIERS = ['Yurtiçi Kargo','Aras Kargo','MNG Kargo','PTT Kargo',
 
 let PRODUCTS = [], COUPONS = [], REVIEWS = [], SETTINGS = {};
 let READY = {products:false, settings:false};
-let cart = JSON.parse(localStorage.getItem(K.cart) || '[]');
-let fav = JSON.parse(localStorage.getItem(K.fav) || '[]');
-let recents = JSON.parse(localStorage.getItem(K.recents) || '[]');
+function readLocal(key, fallback) { try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v == null ? fallback : v; } catch (e) { console.warn('Yerel veri okunamadı:', key, e); return fallback; } }
+let cart = readLocal(K.cart, []);
+let fav = readLocal(K.fav, []);
+let recents = readLocal(K.recents, []);
+if (!Array.isArray(cart)) cart = [];
+if (!Array.isArray(fav)) fav = [];
+if (!Array.isArray(recents)) recents = [];
 let currentCoupon = null;
 let filterState = { cat:'', q:'', brand:'', price:0, sort:'', inStock:false, limit:25 };
 
@@ -1095,9 +1182,10 @@ const deb = (fn,ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeo
 
 function toast(msg, type='') {
   const el = $('t'); if (!el) return;
-  el.innerHTML = `${esc(msg)}${/sepete eklendi/i.test(msg) ? ' <button style="margin-left:10px;background:#d94380;color:#fff;border-radius:20px;padding:6px 10px;font-weight:700" onclick="UI.open(\'cart\')">Sepete Git</button>' : ''}`;
+  const cartAction = /sepete eklendi|sepetinizde/i.test(String(msg));
+  el.innerHTML = `${esc(msg)}${cartAction ? ' <button style="margin-left:10px;background:#d94380;color:#fff;border-radius:20px;padding:6px 10px;font-weight:700" onclick="UI.open(\'cart\')">Sepete Git</button>' : ''}`;
   el.className = 'on' + (type ? ' ' + type : '');
-  clearTimeout(el._t); el._t = setTimeout(() => el.className = '', 4000);
+  clearTimeout(el._t); el._t = setTimeout(() => el.className = '', 5200);
 }
 
 function cats() { return Array.isArray(SETTINGS.cats) && SETTINGS.cats.length ? SETTINGS.cats : DEFAULT_CATS; }
@@ -1124,15 +1212,23 @@ const normSh = p => {
 };
 
 /* ===== Toptan / adetli fiyat ===== */
-const tiersOf = p => (Array.isArray(p?.tiers) ? p.tiers : [])
-  .map(t => ({ min: Math.floor(+t.min), price: +t.price }))
-  .filter(t => t.min >= 2 && t.price > 0 && t.price < (+p.price || 0))
-  .sort((a, b) => a.min - b.min);
-const priceForQty = (p, q) => { let pr = +p.price || 0; for (const t of tiersOf(p)) if (q >= t.min && t.price < pr) pr = t.price; return pr; };
+const packagesOf = p => (Array.isArray(p?.packages) ? p.packages : [])
+  .map(x => ({ qty:Math.floor(+x.qty), price:+x.price }))
+  .filter(x => x.qty >= 1 && x.price > 0)
+  .sort((a,b)=>a.qty-b.qty);
+const tiersOf = p => {
+  const packQty = new Set(packagesOf(p).map(x=>x.qty));
+  const source = Array.isArray(p?.bulkTiers) ? p.bulkTiers : (Array.isArray(p?.tiers) ? p.tiers : []);
+  return source.map(t => ({ min:Math.floor(+t.min), price:+t.price }))
+    .filter(t => t.min >= 2 && t.price > 0 && !packQty.has(t.min))
+    .sort((a,b)=>a.min-b.min);
+};
+const packageLine = p => { const xs=packagesOf(p).slice(0,2); return xs.length ? `<small class="tb pkb">📦 ${xs.map(x=>x.qty+"'li kutu: "+TL(x.price)).join(' · ')}</small>` : ''; };
+const priceForQty = (p, q) => { let pr = +p.price || 0; for (const t of tiersOf(p)) if (q >= t.min) pr = t.price; return pr; };
+const productPriceLabel = p => { if (+p.price > 0) return TL(p.price); const x=packagesOf(p)[0]; return x ? `${x.qty}'li paket ${TL(x.price)}` : 'Fiyat bilgisi yok'; };
 const cartQtyOf = id => cart.reduce((s, i) => (i.id === id && i.bp == null) ? s + i.q : s, 0);
-const itemPrice = it => { if (it.bp != null) return it.bp; const p = byId(it.id); return p ? priceForQty(p, cartQtyOf(it.id)) : 0; };
-const bundleLine = p => { const b = p && p.bundle ? byId(p.bundle.with) : null; const bp = num(p && p.bundle && p.bundle.price); if (!b || !(bp > 0)) return ''; const tot = (+p.price || 0) + bp, sep = (+p.price || 0) + (+b.price || 0); return `<div class="pkg-line">🎁 Paket fiyatı: <b>${TL(tot)}</b> <small>(${esc(p.name)} + ${esc(b.name)} birlikte)</small>${sep > tot ? ` <s>${TL(sep)}</s>` : ''}</div>`; };
-  const tierLine = p => { const t = tiersOf(p); if (!t.length) return ''; const b = t[t.length - 1]; return `<small class="tb">🏷 ${b.min}+ adet alımda adet başı ${TL(b.price)}</small>`; };
+const itemPrice = it => { if (it.bp != null) return +it.bp; const p = byId(it.id); return p ? priceForQty(p, cartQtyOf(it.id)) : 0; };
+const tierLine = p => { const t = tiersOf(p); if (!t.length) return ''; const b = t[t.length - 1]; return `<small class="tb">🏷 ${b.min}+ adet alımda adet başı ${TL(b.price)}</small>`; };
 const tierHint = (it, i) => {
   if (it.bp != null) return '';
   const p = byId(it.id); if (!p) return '';
@@ -1141,8 +1237,30 @@ const tierHint = (it, i) => {
   return nt ? `<br><small style="color:var(--gd)">🏷 ${nt.min - q} adet daha ekleyin → adet başı ${TL(nt.price)} olur</small>` : '';
 };
 
-function persistCart() { localStorage.setItem(K.cart, JSON.stringify(cart)); updateBadges(); }
+function persistCart() {
+  try { localStorage.setItem(K.cart, JSON.stringify(cart)); localStorage.setItem('fb_cart_updated_at', String(Date.now())); }
+  catch (e) { console.error('Sepet kaydedilemedi:', e); toast('Tarayıcı depolaması kapalı olduğu için sepet kalıcı kaydedilemedi.', 'err'); }
+  updateBadges();
+}
 function persistFav() { localStorage.setItem(K.fav, JSON.stringify(fav)); updateBadges(); }
+function showCartReminder() {
+  if (!cartCount()) return;
+  try {
+    if (sessionStorage.getItem('fb_cart_reminder_shown') === '1') return;
+    const last = +(localStorage.getItem('fb_cart_reminder_at') || 0);
+    if (Date.now() - last < 12 * 60 * 60 * 1000) return;
+    sessionStorage.setItem('fb_cart_reminder_shown', '1');
+    localStorage.setItem('fb_cart_reminder_at', String(Date.now()));
+    setTimeout(() => toast(`Sepetinizde ${cartCount()} ürün sizi bekliyor. Alışverişinize devam edebilirsiniz.`, 'ok'), 900);
+  } catch (e) { /* Depolama izni yoksa sepet butonu yine kullanılabilir. */ }
+}
+window.addEventListener('storage', e => {
+  if (e.key !== K.cart) return;
+  try { const next = e.newValue ? JSON.parse(e.newValue) : []; cart = Array.isArray(next) ? next : []; }
+  catch (err) { cart = []; }
+  updateBadges();
+  if ($('ov-cart')?.classList.contains('on')) UI.drawCart();
+});
 function persistRecents() { localStorage.setItem(K.recents, JSON.stringify(recents)); }
 function cartSubtotal() { return cart.reduce((s,i) => s + itemPrice(i) * i.q, 0); }
 function cartCount() { return cart.reduce((s,i) => s + i.q, 0); }
@@ -1180,7 +1298,8 @@ const ratingOf = pid => {
   if (!RMAP) { RMAP = {}; REVIEWS.forEach(r => { const m = RMAP[r.pid] = RMAP[r.pid] || {n:0, s:0}; m.n++; m.s += num(r.s, 0); }); }
   const m = RMAP[pid]; return m ? {n:m.n, avg:m.s / m.n} : {n:0, avg:0};
 };
-const discPct = p => (p.old && p.old > p.price) ? Math.round((1 - p.price / p.old) * 100) : 0;
+const hasDiscount = p => Number(p?.old) > 0 && Number(p?.price) > 0 && Number(p.old) > Number(p.price);
+const discPct = p => hasDiscount(p) ? Math.round((1 - p.price / p.old) * 100) : 0;
 const imgCount = p => (p.img && p.img.length) ? p.img.length : 3;
 const jq = s => esc(JSON.stringify(String(s ?? '')));
 const tsOf = r => (r.createdAt && r.createdAt.seconds ? r.createdAt.seconds * 1000 : (Date.parse(r.date) || 0));
@@ -1273,9 +1392,9 @@ const UI = {
         <span class="bn">${esc(p.brand || 'FOBERA')}</span>
         <b>${esc(p.name)}</b>
         ${rt.n ? `<div class="rtg"><span class="st">${stars(rt.avg)}</span><span>(${rt.n})</span></div>` : ''}
-        <div class="price">${TL(p.price)}${p.old ? `<span class="old">${TL(p.old)}</span>` : ''}${dp ? `<span class="dsc">%${dp}</span>` : ''}</div>
+        <div class="price">${productPriceLabel(p)}${hasDiscount(p) ? `<span class="old">${TL(p.old)}</span>` : ''}${dp ? `<span class="dsc">%${dp}</span>` : ''}</div>
         
-        ${tierLine(p)}${bundleLine(p)}<div class="dots">${sh.slice(0, 6).map(s => `<i style="background:${esc(s[1])}"></i>`).join('')}</div>
+        ${tierLine(p)}${packageLine(p)}<div class="dots">${sh.slice(0, 6).map(s => `<i style="background:${esc(s[1])}"></i>`).join('')}</div>
       </div>
     </div>`;
   },
@@ -1381,7 +1500,7 @@ const UI = {
     const p = byId(id); if (!p) return;
     recents = [id, ...recents.filter(x => x !== id)].slice(0, 8); persistRecents();
     document.querySelectorAll('.ov').forEach(o => o.classList.remove('on'));
-    window.__detailId = id; window.__sel = { sh:0, v:0, q:1 }; window.__rvFilter = 0; window.__rvLimit = 5;
+    window.__detailId = id; window.__sel = { sh:0, v:0, q:0, packageQty:null }; window.__rvFilter = 0; window.__rvLimit = 5;
     document.title = p.name + ' | FOBERA';
     this.setLd(p);
 
@@ -1396,7 +1515,6 @@ const UI = {
       <div class="pd-hdr">
         <button class="btn o sm" onclick="UI.back()">← Geri</button>
         <div style="display:flex;gap:8px">
-          <button class="ib" onclick="UI.share('${id}')" aria-label="Paylaş">⤴</button>
           <button class="ib" data-fav="${id}" onclick="UI.toggleFav('${id}')" aria-label="Favori">${fav.includes(id) ? '♥' : '♡'}</button>
         </div>
       </div>
@@ -1417,9 +1535,11 @@ const UI = {
           <h1>${esc(p.name)}</h1>
           <div class="rt">${rt.n
             ? `<b>${rt.avg.toFixed(1)}</b><span class="st">${stars(rt.avg)}</span><a onclick="UI.goSec('revSec')">${rt.n} Değerlendirme</a>`
-            : `<a onclick="UI.goSec('revSec')">İlk değerlendirmeyi sen yaz</a>`}</div>
-          <div class="pr"><span class="now">${TL(p.price)}</span>${p.old ? `<span class="was">${TL(p.old)}</span>` : ''}${dp ? `<span class="off">%${dp} indirim</span>` : ''}</div>
-          ${bundleLine(p)}${this.tierBox(p)}
+            : `<span class="no-rating">Henüz değerlendirme yok</span>`}</div>
+          <div class="pr">${hasDiscount(p) ? `<span class="was">${TL(p.old)}</span>` : ''}<span class="now">${productPriceLabel(p)}</span>${dp ? `<span class="off">%${dp} indirim</span>` : ''}</div>
+          ${this.tierBox(p)}
+          ${this.packageBox(p)}
+          ${(tiersOf(p).length || packagesOf(p).length) ? '<div class="sel-price" id="selectedPrice" aria-live="polite"></div>' : ''}
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <span class="chipx">🚚 Sabit kargo ${TL(shipFee())}</span>
             ${inStock ? (num(p.stock) <= 5 ? `<span class="chipx" style="color:var(--warn)">⚠ Son ${num(p.stock)} ürün</span>` : '<span class="chipx ok">✓ Stokta</span>') : '<span class="chipx" style="color:var(--err)">✗ Tükendi</span>'}
@@ -1429,11 +1549,11 @@ const UI = {
           ${this.couponsBox()}
           ${sh.length > 1 ? `<div style="margin-top:16px;font-size:13px;color:var(--mu)">Ton: <b id="shName" style="color:var(--tx)">${esc(sh[0][0])}</b></div>
             <div class="vrs" id="vrs">${sh.map((s, i) => `<button class="vr ${i ? '' : 'on'}" onclick="UI.pickShade(${i})"><i style="background:${esc(s[1])}"></i><span>${esc(s[0])}</span></button>`).join('')}</div>` : '<span id="shName" style="display:none"></span>'}
-          <div class="buy">
-            <div class="qt"><button onclick="UI.qtyChange(-1)" aria-label="Azalt">−</button><input id="qVal" class="qin" type="number" inputmode="numeric" min="1" value="1" onchange="UI.qtySet(this.value)" onfocus="this.select()" aria-label="Adet"><button onclick="UI.qtyChange(1)" aria-label="Artır">+</button></div>
-            <button class="btn ac" ${inStock ? '' : 'disabled'} onclick="UI.addToCart('${id}')">🛍 ${inStock ? 'Sepete Ekle' : 'Stokta Yok'}</button>
-            ${inStock ? `<button class="btn" onclick="UI.buyNow('${id}')">Hemen Al</button>` : `<button class="btn o" onclick="UI.toggleBox('alertBox')">Gelince Haber Ver</button>`}
+          <div class="buy buy-quantity-only">
+            <span class="quantity-label">Miktar</span>
+            <div class="qt"><button type="button" onclick="UI.qtyChange(-1)" aria-label="Adedi azalt">−</button><input id="qVal" class="qin" type="number" inputmode="numeric" min="0" value="0" onchange="UI.qtySet(this.value)" onfocus="this.select()" aria-label="Adet"><button type="button" onclick="UI.qtyChange(1)" aria-label="Adedi artır">＋</button></div>
           </div>
+          <div class="buy-actions"><button type="button" class="btn buy-now" id="buyNowBtn" onclick="UI.buyNow('${id}')" disabled>⚡ Hemen Al</button></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <button class="btn o sm" onclick="UI.toggleBox('alertBox')">♡ Fiyat Alarmı</button>
           </div>
@@ -1446,7 +1566,7 @@ const UI = {
           </div>
           ${bd ? `<div class="card2"><b>Birlikte al, ${TL(Math.max(0, bd.price - num(p.bundle.price)))} daha az öde</b>
             <div class="bun"><div>${art(p, 0, 0)}<small>${esc(p.name)}</small><br>${TL(p.price)}</div><span>+</span><div>${art(bd, 0, 0)}<small>${esc(bd.name)}</small><br><s style="color:var(--mu)">${TL(bd.price)}</s> ${TL(num(p.bundle.price))}</div></div>
-            <p style="margin-top:10px;line-height:1.7">Ayrı ayrı alırsanız: <s>${TL(p.price + bd.price)}</s><br>Paket fiyatı (birlikte): <b>${TL(p.price + num(p.bundle.price))}</b><br><small style="color:var(--mu)">Paket fiyatı, iki ürünü aynı siparişte aldığınızda sepete otomatik uygulanır.</small></p>
+            <p style="margin-top:10px">Toplam: <b>${TL(p.price + num(p.bundle.price))}</b></p>
             <button class="btn block" style="margin-top:8px" onclick="UI.addBundle('${id}')">Birlikte Sepete Ekle</button></div>` : ''}
         </div>
       </div>
@@ -1463,7 +1583,7 @@ const UI = {
         <details><summary>Yasal bilgi</summary><p>${esc(p.legal || 'Ürün bilgileri üretici beyanına dayanır. İçerik, son kullanma tarihi ve seri numarası ürün ambalajında yer alır.')}</p></details>
       </div>
       <div class="pdsec" id="revSec"><h3>Değerlendirmeler</h3><div id="revList"></div>
-        <h4 style="margin:22px 0 8px">Ürünü değerlendir</h4>
+        <h4 style="margin:22px 0 8px">${rt.n ? 'Değerlendirmeni paylaş' : 'İlk değerlendirmeyi sen yaz'}</h4>
         <div class="stb" id="rateStars">${[1,2,3,4,5].map(n => `<button onclick="UI.setRating(${n})" type="button">☆</button>`).join('')}</div>
         <input class="f" id="revName" placeholder="Adınız">
         <textarea class="f" id="revText" rows="3" placeholder="Ürün hakkında düşünceleriniz"></textarea>
@@ -1475,8 +1595,8 @@ const UI = {
       </div>
       ${rel.length ? `<div class="sec">Bu kategoriden diğer ürünler</div><div class="hs">${rel.map(x => this.card(x)).join('')}</div>` : ''}
       ${sameBrand.length ? `<div class="sec">${esc(p.brand)} markasından</div><div class="hs">${sameBrand.map(x => this.card(x)).join('')}</div>` : ''}
-      <div class="buybar"><div class="bp"><b>${TL(p.price)}</b>${p.old ? `<s>${TL(p.old)}</s>` : ''}</div>
-        ${inStock ? `<button class="btn ac" onclick="UI.addToCart('${id}')">Sepete Ekle</button>` : `<button class="btn o" onclick="UI.toggleBox('alertBox');UI.goSec('alertBox')">Gelince Haber Ver</button>`}</div>`;
+      <div class="buybar"><div class="bp">${hasDiscount(p) ? `<s id="buybarWas">${TL(p.old)}</s>` : ''}<b id="buybarPrice">${productPriceLabel(p)}</b></div>
+        ${inStock ? `<button class="btn ac" id="buybarAddBtn" onclick="UI.addToCart('${id}')" ${(+p.price>0||packagesOf(p).length)?'':'disabled'}>🛍 Sepete Ekle</button>` : `<button class="btn o" onclick="UI.toggleBox('alertBox');UI.goSec('alertBox')">Gelince Haber Ver</button>`}</div>`;
 
     this.open('product');
     this.tierMark();
@@ -1484,6 +1604,13 @@ const UI = {
     this.drawSlides();
     this.drawReviews();
     this.bindSpy();
+  },
+
+  packageBox(p) {
+    const packs = packagesOf(p); if (!packs.length) return '';
+    return `<div class="pack-options" id="packageBox"><div class="pack-title">📦 Paket fiyatları<small>Bir paketi seçin; paket adedi miktar alanına otomatik eklenir.</small></div>
+      <div class="pack-grid">${packs.map(x => `<button type="button" class="pack-option" data-pack="${x.qty}" ${x.qty > num(p.stock) ? 'disabled' : ''} onclick="UI.pickPackage(${x.qty})"><b>${x.qty}'li paket</b><strong>${TL(x.price)}</strong><small>${TL(x.price/x.qty)} / adet</small></button>`).join('')}</div>
+    </div>`;
   },
 
   couponsBox() {
@@ -1560,7 +1687,7 @@ const UI = {
   lbTe(e) { const dx = e.changedTouches[0].clientX - (window.__lbx || 0); if (Math.abs(dx) > 50) this.lbGo(dx < 0 ? 1 : -1); },
   closeLb() { const L = window.__lb; if (history.state?.lb) history.back(); else $('lb').classList.remove('on'); if (L && $('glTrack')) this.setView(L.i); },
 
-  quick(id) { const p = byId(id); if (!p) return; window.__q = { id, sh: 0 }; this.drawQuick(); this.open('quick'); },
+  quick(id) { const p = byId(id); if (!p) return; if (!(+p.price>0) && packagesOf(p).length) return this.detail(id); window.__q = { id, sh: 0 }; this.drawQuick(); this.open('quick'); },
   drawQuick() {
     const q = window.__q, p = byId(q.id); if (!p) return;
     const sh = normSh(p), rt = ratingOf(p.id), dp = discPct(p), ok = num(p.stock) > 0;
@@ -1569,7 +1696,7 @@ const UI = {
       <div class="pi" style="padding:18px">
         <span class="br">${esc(p.brand || 'FOBERA')}</span><h1 style="font-size:18px">${esc(p.name)}</h1>
         ${rt.n ? `<div class="rt"><b>${rt.avg.toFixed(1)}</b><span class="st">${stars(rt.avg)}</span><span>(${rt.n})</span></div>` : ''}
-        <div class="pr"><span class="now" style="font-size:24px">${TL(p.price)}</span>${p.old ? `<span class="was">${TL(p.old)}</span>` : ''}${dp ? `<span class="off">%${dp}</span>` : ''}</div>
+        <div class="pr"><span class="now" style="font-size:24px">${TL(p.price)}</span>${hasDiscount(p) ? `<span class="was">${TL(p.old)}</span>` : ''}${dp ? `<span class="off">%${dp}</span>` : ''}</div>
         ${tierLine(p)}
         ${sh.length > 1 ? `<div class="vrs">${sh.map((s, i) => `<button class="vr ${i === q.sh ? 'on' : ''}" onclick="UI.qPick(${i})"><i style="background:${esc(s[1])}"></i><span>${esc(s[0])}</span></button>`).join('')}</div>` : ''}
         <button class="btn ac block" style="margin-top:10px" ${ok ? '' : 'disabled'} onclick="UI.qAdd()">${ok ? 'Sepete Ekle' : 'Stokta Yok'}</button>
@@ -1578,17 +1705,35 @@ const UI = {
   },
   qPick(i) { window.__q.sh = i; this.drawQuick(); },
   qAdd() { const q = window.__q; if (q && this.addLine(q.id, q.sh, 1)) this.closeAll(); },
-  quickAdd(id) { const p = byId(id); if (!p) return; if (normSh(p).length > 1) this.quick(id); else this.addLine(id, 0, 1); },
+  quickAdd(id) { const p = byId(id); if (!p) return; if (!(+p.price>0) && packagesOf(p).length) return this.detail(id); if (normSh(p).length > 1) this.quick(id); else if (+p.price>0) this.addLine(id, 0, 1); else toast('Bu ürün için satış fiyatı tanımlanmamış.','err'); },
 
-  addLine(id, sh, q) {
+  addLine(id, sh, q, successMessage, fixedUnitPrice, packageQty) {
     const p = byId(id); if (!p) return false;
+    q = Math.max(1, Math.floor(+q || 1));
     if (num(p.stock) <= 0) { toast('Stokta yok', 'err'); return false; }
-    const key = id + '-' + sh, ex = cart.find(c => c.k === key), nq = (ex ? ex.q : 0) + q;
-    if (nq > num(p.stock)) { toast('Stok sınırı: ' + p.stock, 'err'); return false; }
-    if (ex) ex.q = nq; else cart.push({ k:key, id, sh, q });
-    persistCart(); toast('Sepete eklendi ✓', 'ok'); return true;
+    const packKey = packageQty ? `-pack-${packageQty}` : '-unit';
+    const key = id + '-' + sh + packKey, ex = cart.find(c => c.k === key), nq = (ex ? ex.q : 0) + q;
+    const sameProductQty = cart.filter(c=>c.id===id).reduce((a,c)=>a+(+c.q||0),0);
+    if (sameProductQty + q > num(p.stock)) { toast('Stok sınırı: ' + p.stock, 'err'); return false; }
+    if (ex) ex.q = nq; else cart.push({ k:key, id, sh, q, ...(fixedUnitPrice!=null?{bp:+fixedUnitPrice,packageQty:+packageQty}: {}) });
+    persistCart(); toast(successMessage || 'Sepete eklendi ✓', 'ok');
+    const btn=$('buybarAddBtn'); if(btn){btn.classList.remove('added');void btn.offsetWidth;btn.classList.add('added');btn.textContent='✓ Sepete eklendi';setTimeout(()=>{if(btn.isConnected){btn.classList.remove('added');btn.textContent='🛍 Sepete Ekle';}},1400);}
+    return true;
   },
-  buyNow(id) { if (this.addLine(id, window.__sel.sh, window.__sel.q || 1)) this.startCheckout(); },
+  addToCart(id) {
+    const sel = window.__sel || {sh:0,q:0,packageQty:null}, p = byId(id); if (!p) return false;
+    const q = Math.max(0, Math.floor(+sel.q || 0));
+    if (q < 1) { toast('Adet seçin veya yukarıdan bir paket seçin.', 'err'); return false; }
+    const pack = sel.packageQty ? packagesOf(p).find(x => x.qty === +sel.packageQty && x.qty === q) : null;
+    if (sel.packageQty && !pack) { toast('Seçilen paket bilgisi geçersiz. Paketi yeniden seçin.', 'err'); return false; }
+    if (!pack && !(+p.price > 0)) { toast('Bu ürün için tekli fiyat tanımlanmamış. Lütfen bir paket seçin.', 'err'); return false; }
+    const ok = pack
+      ? this.addLine(id,+sel.sh||0,q,`${pack.qty}'li paket sepete eklendi ✓`,pack.price/pack.qty,pack.qty)
+      : this.addLine(id,+sel.sh||0,q,'Sepete eklendi ✓');
+    if (ok) this.tierMark();
+    return ok;
+  },
+  buyNow(id) { if (this.addToCart(id)) this.startCheckout(); },
   toggleBox(id) { const el = $(id); if (el) el.style.display = el.style.display === 'none' || !el.style.display ? 'block' : 'none'; },
   goSec(id) { const el = $(id); if (el) el.scrollIntoView({ behavior:'smooth', block:'start' }); },
   goBrand(b) { filterState.brand = b; filterState.limit = 25; this.closeAll(); if ($('brandSel')) $('brandSel').value = b; this.drawGrid(); this.scrollTo('chips'); },
@@ -1707,46 +1852,83 @@ const UI = {
 
   qtyChange(d) {
     const p = byId(window.__detailId); if (!p) return;
-    window.__sel.q = Math.max(1, Math.min(window.__sel.q + d, Math.max(1, num(p.stock))));
+    const current = Math.max(0, Math.floor(+window.__sel.q || 0));
+    window.__sel.q = Math.max(0, Math.min(current + d, Math.max(0, num(p.stock))));
+    window.__sel.packageQty = null;
     if ($('qVal')) $('qVal').value = window.__sel.q;
     this.tierMark();
   },
   qtySet(v) {
     const p = byId(window.__detailId); if (!p) return;
-    const mx = Math.max(1, num(p.stock));
-    let n = Math.floor(+v); if (!(n >= 1)) n = 1;
+    const mx = Math.max(0, num(p.stock));
+    let n = String(v ?? '').trim() === '' ? 0 : Math.floor(+v);
+    if (!Number.isFinite(n) || n < 0) n = 0;
     if (n > mx) { n = mx; toast('Stok sınırı: ' + mx, 'err'); }
     window.__sel.q = n;
+    window.__sel.packageQty = null;
     if ($('qVal')) $('qVal').value = n;
     this.tierMark();
+  },
+  pickPackage(qty) {
+    const p = byId(window.__detailId); if (!p) return;
+    const pack = packagesOf(p).find(x => x.qty === +qty); if (!pack) return;
+    if (+qty > num(p.stock)) return toast('Bu paket için stok yetersiz.', 'err');
+    window.__sel.q = +qty; window.__sel.packageQty = +qty;
+    if ($('qVal')) $('qVal').value = +qty;
+    this.tierMark();
+    $('packageBox')?.scrollIntoView({behavior:'smooth',block:'nearest'});
   },
   tierBox(p) {
     const t = tiersOf(p); if (!t.length) return '';
     const rows = [{ min: 1, price: +p.price }, ...t];
     const rg = (a, b) => a === b ? `${a} adet` : `${a}–${b} adet`;
-    return `<div class="tbox" id="tierBox"><div class="tbt">🏷 Adet fiyatları<small>Aynı üründen ne kadar çok alırsanız adet başı fiyat o kadar düşer. Fiyat, sepetinizdeki toplam adede göre otomatik uygulanır. Satıra dokunarak adedi seçebilirsiniz.</small></div>
-      <div class="trow th"><span>Alım adedi</span><span>Adet başı</span><span>İndirim / toplam</span></div>
+    return `<div class="tbox" id="tierBox"><div class="tbt">🏷 Adet fiyatları<small>Aynı üründen ne kadar çok alırsanız adet başı fiyat o kadar düşer. Satıra dokunarak adedi seçebilirsiniz.</small></div>
+      <div class="trow th"><span>Alım adedi</span><span>Adet başı</span><span>Kazancınız</span></div>
       ${rows.map((r, i) => { const nx = rows[i + 1]; const pc = r.price < p.price ? Math.round((1 - r.price / p.price) * 100) : 0;
         const label = i === 0 ? (nx ? rg(1, nx.min - 1) : '1 adet') + ' (tekli)' : (nx ? rg(r.min, nx.min - 1) : r.min + ' adet ve üzeri');
-        return `<button type="button" class="trow" data-min="${r.min}" onclick="UI.qtySet(${r.min})"><span>${label}</span><b>${TL(r.price)}</b><em>${pc ? '%' + pc + ' indirim' : '—'}<br><small>${r.min} adet toplam ${TL(r.price * r.min)}</small></em></button>`; }).join('')}
+        return `<button type="button" class="trow" data-min="${r.min}" onclick="UI.qtySet(${r.min})"><span>${label}</span><b>${TL(r.price)}</b><em>${pc ? '%' + pc + ' indirim' : '—'}</em></button>`; }).join('')}
       <div class="tcalc" id="tierCalc"></div></div>`;
   },
   tierMark() {
-    const p = byId(window.__detailId), box = $('tierBox'); if (!p || !box) return;
-    const sel = (window.__sel && window.__sel.q) || 1, inCart = cartQtyOf(p.id), tot = sel + inCart, pr = priceForQty(p, tot);
-    let act = 1; tiersOf(p).forEach(t => { if (tot >= t.min) act = t.min; });
-    box.querySelectorAll('.trow[data-min]').forEach(b => b.classList.toggle('on', +b.dataset.min === act));
-    const c = $('tierCalc'); if (!c) return;
-    const save = (p.price - pr) * sel, nt = tiersOf(p).find(t => t.min > tot);
-    c.innerHTML = `<b>${sel} adet</b> × ${TL(pr)} = <b>${TL(pr * sel)}</b>${save > 0 ? ` <span style="color:var(--ok)">(tekli fiyata göre ${TL(save)} kazanç)</span>` : ''}`
-      + (inCart ? `<br><small>Sepetinizde ${inCart} adet var; adet başı fiyat toplam ${tot} adete göre hesaplanır.</small>` : '')
-      + (nt ? `<br><small>${nt.min - tot} adet daha eklerseniz adet başı ${TL(nt.price)} olur.</small>` : '');
+    const p = byId(window.__detailId), box = $('tierBox'); if (!p) return;
+    const sel = Math.max(0, Math.floor(+(window.__sel && window.__sel.q) || 0));
+    const inCart = cartQtyOf(p.id), totalQty = Math.max(1, sel + inCart), pr = priceForQty(p, totalQty);
+    let act = 1; tiersOf(p).forEach(t => { if (totalQty >= t.min) act = t.min; });
+    if (box) {
+      box.querySelectorAll('.trow[data-min]').forEach(b => b.classList.toggle('on', sel > 0 && +b.dataset.min === act));
+      const c = $('tierCalc');
+      if (c) {
+        if (!sel) c.innerHTML = '<small>Miktarı + ile 1 yapın veya paket seçin.</small>';
+        else {
+          const save = (p.price - pr) * sel, nt = tiersOf(p).find(t => t.min > totalQty);
+          c.innerHTML = `<b>${sel} adet</b> × ${TL(pr)} = <b>${TL(pr * sel)}</b>${save > 0 ? ` <span style="color:var(--ok)">(tekli fiyata göre ${TL(save)} kazanç)</span>` : ''}`
+            + (inCart ? `<br><small>Sepetinizde ${inCart} adet var; birim fiyat toplam ${totalQty} adede göre hesaplanır.</small>` : '')
+            + (nt ? `<br><small>${nt.min - totalQty} adet daha eklerseniz adet başı ${TL(nt.price)} olur.</small>` : '');
+        }
+      }
+    }
+    const chosenPack = window.__sel?.packageQty ? packagesOf(p).find(x => x.qty === +window.__sel.packageQty && x.qty === sel) : null;
+    document.querySelectorAll('#packageBox .pack-option').forEach(b => b.classList.toggle('on', !!chosenPack && +b.dataset.pack === chosenPack.qty));
+    const lineTotal = chosenPack ? chosenPack.price : (sel > 0 ? pr * sel : 0);
+    const unit = chosenPack ? chosenPack.price / chosenPack.qty : pr;
+    const label = chosenPack ? `${chosenPack.qty}'li paket toplam fiyatı` : (sel > 0 ? `${sel} adet ürün tutarı` : 'Miktar veya paket seçin');
+    const selected = $('selectedPrice');
+    if (selected) selected.innerHTML = sel > 0 ? `<span>${label}</span><b>${TL(lineTotal)}</b><small>${chosenPack ? 'Paketin toplam fiyatı' : 'Adet başı '+TL(unit)} · Kargo ayrıca hesaplanır</small>` : `<span>${label}</span><small>1 adet seçebilir veya tanımlı paketlerden birini alabilirsiniz.</small>`;
+    const sticky = $('buybarPrice'); if (sticky) sticky.textContent = sel > 0 ? TL(lineTotal) : 'Miktar seçin';
+    const stickyWas = $('buybarWas'); if (stickyWas) stickyWas.style.display = (!sel || chosenPack || !hasDiscount(p)) ? 'none' : '';
+    const canBuy = num(p.stock) > 0 && sel > 0 && (chosenPack || +p.price > 0);
+    const addBtn = $('buybarAddBtn'); if (addBtn) addBtn.disabled = !canBuy;
+    const buyNowBtn = $('buyNowBtn'); if (buyNowBtn) buyNowBtn.disabled = !canBuy;
   },
+
   cartQty(i, d) {
     const item = cart[i]; if (!item) return;
     const p = byId(item.id); if (!p) { cart.splice(i,1); persistCart(); this.drawCart(); return; }
     if (d === -99) cart.splice(i, 1);
-    else { item.q = Math.min(item.q + d, num(p.stock)); if (item.q < 1) cart.splice(i, 1); }
+    else if (item.packageQty) {
+      const step=+item.packageQty||1, next=item.q + d*step;
+      if(next<step) cart.splice(i,1); else if(next>num(p.stock)) toast('Stok sınırı: '+p.stock,'err'); else item.q=next;
+    } else { item.q = Math.min(item.q + d, num(p.stock)); if (item.q < 1) cart.splice(i, 1); }
     persistCart(); this.drawCart();
   },
 
@@ -1884,7 +2066,12 @@ function attachListeners() {
   onSnapshot(collection(db, 'products'), snap => {
     PRODUCTS = snap.docs.map(d => ({id: d.id, ...d.data()}));
     READY.products = true;
+    // Sepeti ancak ürün kataloğu geldikten sonra doğrula. İlk açılışta PRODUCTS boş olduğu için erken filtreleme yapılmaz.
+    const before = cart.length;
+    cart = cart.filter(i => i && i.id && byId(i.id));
+    if (cart.length !== before) persistCart(); else updateBadges();
     UI.drawChips(); UI.drawBrands(); UI.drawRails(); UI.drawGrid();
+    showCartReminder();
     renderFooter(); renderMenu();
     if (!window.__hashDone) { window.__hashDone = true; UI.openFromHash(); }
   }, e => { console.error('products:', e); READY.products = true; UI.drawGrid(); });
@@ -1907,7 +2094,7 @@ function attachListeners() {
 }
 
 function init() {
-  cart = cart.filter(i => i.id && byId(i.id));
+  // Ürün snapshot'ı gelmeden cart'ı filtreleme; Firebase yüklenene kadar kayıtlı sepeti koru.
   updateBadges();
   renderTopbar();
   UI.drawChips();
@@ -1973,7 +2160,7 @@ UI.drawCart=function(){
   const s=cartSubtotal(),ship=shippingFee(),dis=couponDiscount(),rem=freeLimit()-s;
   const saved=cart.reduce((a,i)=>{const p=byId(i.id);return a+(p&&p.old>itemPrice(i)?(p.old-itemPrice(i))*i.q:0)},0);
   box.innerHTML=`<p>${rem>0?`Ücretsiz kargo için <b>${TL(rem)}</b> daha ekleyin`:'✓ Kargonuz ücretsiz'}</p><div class="bgb"><i style="width:${Math.min(100,s/freeLimit()*100)}%"></i></div>
-  ${cart.map((it,i)=>{const p=byId(it.id);if(!p)return'';const u=itemPrice(it);return`<div class="cl">${art(p,0,it.sh)}<div><b>${esc(p.name)}</b><br><small>${esc(normSh(p)[it.sh]?.[0]||'Standart')} · ${u<p.price&&it.bp==null?`<s>${TL(p.price)}</s> `:''}<b>${TL(u)}</b> / adet${u<p.price&&it.bp==null?' <span style="color:var(--ok)">✓ toptan fiyat</span>':''}</small>${tierHint(it,i)}<div class="row"><span><button onclick="UI.cartQty(${i},-1)" aria-label="Azalt">−</button> ${it.q} <button onclick="UI.cartQty(${i},1)" aria-label="Artır">+</button></span><b>${TL(u*it.q)}</b></div><div class="row"><span></span><button onclick="UI.cartQty(${i},-99)">Sil</button></div></div></div>`}).join('')}
+  ${cart.map((it,i)=>{const p=byId(it.id);if(!p)return'';const u=itemPrice(it);return`<div class="cl">${art(p,0,it.sh)}<div><b>${esc(p.name)}</b><br><small>${esc(normSh(p)[it.sh]?.[0]||'Standart')} · ${it.packageQty?`${Math.max(1,it.q/it.packageQty)} × ${it.packageQty}'li kutu · `:''}${u<p.price&&it.bp==null?`<s>${TL(p.price)}</s> `:''}<b>${TL(u)}</b> / adet${u<p.price&&it.bp==null?' <span style="color:var(--ok)">✓ toptan fiyat</span>':''}</small>${tierHint(it,i)}<div class="row"><span><button onclick="UI.cartQty(${i},-1)" aria-label="Azalt">−</button> ${it.q} <button onclick="UI.cartQty(${i},1)" aria-label="Artır">+</button></span><b>${TL(u*it.q)}</b></div><div class="row"><span></span><button onclick="UI.cartQty(${i},-99)">Sil</button></div></div></div>`}).join('')}
   <div style="display:flex;gap:6px"><input class="f" id="couponInput" placeholder="Kupon kodu" value="${currentCoupon?esc(currentCoupon.code):''}"><button class="btn o" onclick="UI.applyCoupon()">Uygula</button></div>
   ${activeCoupons().slice(0,3).map(c=>`<button class="btn o sm" onclick="UI.useCoupon(${jq(c.code)})">🏷 ${esc(c.code)}</button> `).join('')}
   <div class="sum"><p><span>Ara toplam</span><b>${TL(s)}</b></p>${saved>0?`<p><span>Ürün indirimi kazancınız</span><b>${TL(saved)}</b></p>`:''}${dis?`<p><span>Kupon indirimi</span><b>−${TL(dis)}</b></p>`:''}<p><span>Kargo</span><b>${ship?TL(ship):'Ücretsiz'}</b></p><p class="tot"><span>Toplam</span><span>${TL(cartTotal())}</span></p><button class="btn ac block" onclick="UI.startCheckout()">Siparişi tamamla</button></div>`;
@@ -2035,7 +2222,7 @@ applyLook();
 UI.card=function(p){const isFav=fav.includes(p.id),rt=ratingOf(p.id),dp=discPct(p),out=num(p.stock)<=0;
 const pic=p.img&&p.img[0]?`<div class="art"><img src="${esc(p.img[0])}" alt="${esc(p.name)}" loading="lazy" decoding="async"></div>`:art(p,0,0);
 return `<div class="p" onclick="UI.detail('${p.id}')"><div class="cimg">${pic}${out?'<span class="tg out">Tükendi</span>':dp?`<span class="tg">%${dp} indirim</span>`:p.isNew?'<span class="tg new">Yeni</span>':''}<button class="fav" data-fav="${p.id}" onclick="event.stopPropagation();UI.toggleFav('${p.id}')" aria-label="Favori">${isFav?'♥':'♡'}</button></div>
-<div class="in"><span class="bn">${esc(p.brand||'FOBERA')}</span><b>${esc(p.name)}</b>${rt.n?`<div class="rtg"><span class="st">${stars(rt.avg)}</span> (${rt.n})</div>`:''}<div class="price">${p.old>p.price?`<span class="old">${TL(p.old)}</span>`:''}${TL(p.price)}</div>${tierLine(p)}<button class="add" ${out?'disabled':''} onclick="event.stopPropagation();UI.quickAdd('${p.id}')">${out?'Stokta yok':'Sepete ekle'}</button></div></div>`;};
+<div class="in"><span class="bn">${esc(p.brand||'FOBERA')}</span><b>${esc(p.name)}</b>${rt.n?`<div class="rtg"><span class="st">${stars(rt.avg)}</span> (${rt.n})</div>`:''}<div class="price">${hasDiscount(p)?`<span class="old">${TL(p.old)}</span>`:''}<span class="now-price">${productPriceLabel(p)}</span></div>${tierLine(p)}${packageLine(p)}<button class="add" ${out?'disabled':''} onclick="event.stopPropagation();UI.quickAdd('${p.id}')">${out?'Stokta yok':(!(+p.price>0)&&packagesOf(p).length?'Paket seç':'Sepete ekle')}</button></div></div>`;};
 UI.drawRails=function(){const el=$('rails');if(!el)return;const f=filterState;if(f.cat||f.q||f.brand||f.price||f.inStock){el.innerHTML='';return;}
 el.innerHTML=[['Çok satanlar','Çok Satanlar',p=>p.hot],['Günün indirimleri','Kampanyalar',p=>p.old],['Yeni gelenler','Yeniler',p=>p.isNew]].map(([t,c,fn])=>{const L=visible().filter(fn).slice(0,10);return L.length?`<section class="shelf"><div class="shead"><h2>${t}</h2><button onclick="UI.setCat('${c}')">Tümünü gör</button></div><div class="hs">${L.map(p=>this.card(p)).join('')}</div></section>`:''}).join('');};
 const badgesV3=updateBadges;
@@ -2174,15 +2361,20 @@ UI.sendChat=async function(e,txt){
 UI.quickChat=function(i){if(i===3)return UI.openReturn();UI.sendChat(null,['Siparişimin durumunu öğrenmek istiyorum.','Ödeme / IBAN bilgisi almak istiyorum.','Cildime uygun ton önerisi alabilir miyim?'][i]);};
 
 /* ---- ÜRÜN PAYLAŞMA ---- */
-UI.shareProd=function(n){
-  const p=byId(window.__detailId);if(!p)return;const u=location.origin+location.pathname+'#urun-'+p.id,t=`${p.name} · ${TL(p.price)} | FOBERA`,E=encodeURIComponent;
-  const L={wa:`https://wa.me/?text=${E(t+' '+u)}`,fb:`https://www.facebook.com/sharer/sharer.php?u=${E(u)}`,x:`https://twitter.com/intent/tweet?text=${E(t)}&url=${E(u)}`,tg:`https://t.me/share/url?url=${E(u)}&text=${E(t)}`,ml:`mailto:?subject=${E(t)}&body=${E(u)}`};
-  if(n==='cp'){(navigator.clipboard?.writeText(u)||Promise.reject()).then(()=>toast('Bağlantı kopyalandı','ok')).catch(()=>prompt('Bağlantı:',u));return;}
-  if(n==='nv'){navigator.share?navigator.share({title:t,url:u}).catch(()=>{}):UI.shareProd('cp');return;}
-  window.open(L[n],'_blank','noopener');
+UI.shareProd=async function(){
+  const p=byId(window.__detailId); if(!p)return;
+  await UI.share(p.id);
 };
 const pb=g('productBody');
-if(pb)new MutationObserver(()=>{const b=pb.querySelector('.buy');if(b&&!pb.querySelector('.fx-share')){const d=document.createElement('div');d.className='fx-share';d.innerHTML='<span>Paylaş</span><button onclick="UI.shareProd(\'wa\')">WhatsApp</button><button onclick="UI.shareProd(\'fb\')">Facebook</button><button onclick="UI.shareProd(\'x\')">X</button><button onclick="UI.shareProd(\'tg\')">Telegram</button><button onclick="UI.shareProd(\'ml\')">E-posta</button><button onclick="UI.shareProd(\'cp\')">🔗 Kopyala</button>'+(navigator.share?'<button onclick="UI.shareProd(\'nv\')">⤴ Diğer</button>':'');b.after(d);}}).observe(pb,{childList:true,subtree:true});
+if(pb)new MutationObserver(()=>{
+  const b=pb.querySelector('.buy');
+  if(b&&!pb.querySelector('.fx-share')){
+    const d=document.createElement('div');d.className='fx-share';
+    d.innerHTML='<button type="button" class="share-only" onclick="UI.shareProd()" aria-label="Ürünü paylaş">↗ Paylaş</button>';
+    b.after(d);
+  }
+}).observe(pb,{childList:true,subtree:true});
+
 
 /* ---- SEO ---- */
 function setMeta(sel,attr,key,val){let m=document.head.querySelector(sel);if(!m){m=document.createElement('meta');m.setAttribute(attr,key);document.head.appendChild(m);}m.setAttribute('content',val);}
@@ -2532,35 +2724,5 @@ document.body.insertAdjacentHTML('beforeend',`<button id="waw" onclick="UI.waTog
 <form class="wf" onsubmit="UI.waSend(event)"><input id="waTxt" placeholder="Mesajınızı yazın…" maxlength="400" autocomplete="off"><button aria-label="WhatsApp'ta gönder">➤</button></form><div class="wn">+90 542 799 85 45 · WhatsApp'ta devam edersiniz</div></div>`);
 setTimeout(()=>{try{if(!sessionStorage.getItem('fb_watip')){sessionStorage.setItem('fb_watip','1');$('waTip').classList.add('on');setTimeout(()=>$('waTip')?.classList.remove('on'),5200)}}catch(e){}},3500);
 </script>
-<script>
-(function(){
-  var MAP={hakkimizda:'/hakkimizda',iletisim:'/iletisim',sss:'/sss',iade:'/iade-ve-teslimat',gizlilik:'/gizlilik-sozlesmesi',mesafeli:'/mesafeli-satis-sozlesmesi',kvkk:'/kvkk',cerez:'/cerez-politikasi'};
-  var NOTE='SSL sertifikası ile korunan güvenli ödeme · Kart bilgileriniz sitemizde saklanmaz.';
-  var CSS='#ft{padding-bottom:130px}#ft a:hover{text-decoration:underline}#ft .fx-ssl{text-align:center;font-size:12px;color:#9a8f95;margin:14px 0 0;padding:0 16px}';
-  function fixLinks(f){
-    f.querySelectorAll('[onclick*="openPage"]').forEach(function(el){
-      var m=(el.getAttribute('onclick')||'').match(/openPage\(['"]([a-z]+)['"]\)/);
-      if(!m||!MAP[m[1]])return;
-      var a=document.createElement('a');
-      a.href=MAP[m[1]];a.className=el.className;a.textContent=el.textContent;
-      el.parentNode.replaceChild(a,el);
-    });
-  }
-  function put(){
-    var f=document.getElementById('ft');
-    if(!f)return;
-    if(!document.getElementById('trustRow')){
-      var st=document.getElementById('ftFixCss');
-      if(!st){st=document.createElement('style');st.id='ftFixCss';st.textContent=CSS;document.head.appendChild(st);}
-    }
-    fixLinks(f);
-    if(!f.querySelector('.fx-ssl')){
-      var p=document.createElement('p');p.className='fx-ssl';p.textContent=NOTE;f.appendChild(p);
-    }
-  }
-  put();
-  var t=null;
-  new MutationObserver(function(){clearTimeout(t);t=setTimeout(put,60);}).observe(document.body,{childList:true,subtree:true});
-})();
-</script></body>
+</body>
 </html>

@@ -200,6 +200,17 @@ body{font-size:13px;color:var(--text)}header{padding:8px 12px}.brand{font:700 15
 .legal-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:12.5px}
 .legal-links a{color:inherit;opacity:.75;text-decoration:underline}
 </style>
+
+<style id="fobera-final-checkout-fixes">
+:is(button[aria-label="Kapat"],.close-btn,.modal-close,.x-close){display:inline-grid;place-items:center;font-family:Arial,sans-serif;font-weight:400;line-height:1;text-align:center;padding:0;transform:none}
+.line{min-width:0}.line>*{min-width:0}.pname,.pmeta{overflow-wrap:anywhere}
+@media(max-width:560px){.card{padding:14px!important}.line{grid-template-columns:48px minmax(0,1fr)!important;gap:9px}.line .lprice{grid-column:2;justify-self:start}.line .thumb{width:48px;height:48px}}
+</style>
+
+<style id="fobera-checkout-mobile-fixes">
+button[aria-label="Kapat"],button.close-btn,button.modal-close{display:inline-grid;place-items:center;line-height:1!important;padding:0!important;font-family:Arial,sans-serif!important;font-weight:400!important;transform:none!important}
+@media(max-width:560px){.wrap{min-width:0}.layout,.stack,.card{min-width:0;max-width:100%}.line{grid-template-columns:48px minmax(0,1fr) auto;gap:8px}.lprice{font-size:12px;white-space:normal;text-align:right}}
+</style>
 </head>
 <body>
 
@@ -263,13 +274,15 @@ const prod=id=>products.find(p=>p.id===id);
 /* Fiyatlar sunucuda da aynı kurallarla yeniden hesaplanır; burada yalnızca gösterim içindir. */
 function unitPrice(item){
   const p=prod(item.id); if(!p)return 0;
+  if(item.bp!=null && Number(item.bp)>0) return Number(item.bp); // seçilmiş kutunun sabit paket birim tutarı
   const b=p.bundle;
   if(item.bundleParentId && b && b.with===item.bundleParentId && cart.some(c=>c.id===item.bundleParentId) && Number(b.price)>0) return Number(b.price);
-  /* Toptan / adetli fiyat: aynı üründen sepetteki toplam adede göre */
   const base=Number(p.price)||0;
-  const q=cart.filter(c=>c.id===item.id&&!c.bundleParentId).reduce((a,c)=>a+(Number(c.q)||0),0);
-  let best=base;
-  (Array.isArray(p.tiers)?p.tiers:[]).forEach(t=>{const m=Math.floor(+t.min),pr=+t.price;if(m>=2&&pr>0&&pr<base&&q>=m&&pr<best)best=pr});
+  const q=cart.filter(c=>c.id===item.id&&!c.bundleParentId&&c.bp==null).reduce((a,c)=>a+(Number(c.q)||0),0);
+  const packQty=new Set((Array.isArray(p.packages)?p.packages:[]).map(x=>Math.floor(+x.qty)));
+  const source=Array.isArray(p.bulkTiers)?p.bulkTiers:(Array.isArray(p.tiers)?p.tiers:[]);
+  const rules=source.map(t=>({m:Math.floor(+t.min),pr:+t.price})).filter(t=>t.m>=2&&t.pr>0&&!packQty.has(t.m));
+  let best=base; rules.sort((a,b)=>a.m-b.m).forEach(t=>{if(q>=t.m)best=t.pr});
   return best;
 }
 function variantName(item){
@@ -443,7 +456,7 @@ function render(){
     const p=prod(i.id)||{};
     const img=p.img?.[0]||'';
     return `<div class="line">${img?`<img class="thumb" src="${esc(img)}" alt="${esc(p.name||'Ürün')}" loading="lazy">`:'<div class="thumb ph" aria-hidden="true">✿</div>'}
-      <div style="min-width:0"><div class="pname">${esc(p.name||'Ürün')}</div><div class="pmeta">${esc(variantName(i))} · ${Number(i.q)||1} adet × ${tl(unitPrice(i))}</div></div>
+      <div style="min-width:0"><div class="pname">${esc(p.name||'Ürün')}</div><div class="pmeta">${esc(variantName(i))} · ${i.packageQty?`${Math.max(1,(Number(i.q)||1)/i.packageQty)} × ${i.packageQty}'li paket · `:''}${Number(i.q)||1} adet × ${tl(unitPrice(i))}</div></div>
       <div class="lprice">${tl(unitPrice(i)*(Number(i.q)||0))}</div></div>`;
   }).join('');
 
@@ -548,7 +561,7 @@ if(subtotal()<minOrder())return toast('Minimum sipariş tutarı '+tl(minOrder())
   busy=true; btn.disabled=true; btn.textContent='Sipariş oluşturuluyor…';
   try{
     let r;
-    {r=(await createOrderFn({customer:d.customer,payment:d.payment,carrier:d.carrier,idempotencyKey:idemKey,coupon:coupon?.code||'',items:cart.map(i=>({pid:i.id,quantity:+i.q||1,variantIndex:+i.sh||0,bundleParentId:i.bundleParentId||''}))})).data||{}}
+    {r=(await createOrderFn({customer:d.customer,payment:d.payment,carrier:d.carrier,idempotencyKey:idemKey,coupon:coupon?.code||'',items:cart.map(i=>({pid:i.id,quantity:+i.q||1,variantIndex:+i.sh||0,bundleParentId:i.bundleParentId||'',packageQty:+i.packageQty||0,packageUnitPrice:i.bp==null?null:+i.bp,packageTotalPrice:i.packageQty&&i.bp!=null?(+i.bp)*(+i.packageQty):null}))})).data||{}}
     if(!r.orderNo)throw new Error('Sipariş numarası alınamadı.');
     localStorage.removeItem('fb_cart'); sessionStorage.removeItem('fb_current_coupon');
     cart=[]; coupon=null; idemKey=null; orderDone=true;
