@@ -983,6 +983,7 @@ body:has(.ov.on) #waw,body:has(.ov.on) #waTip{display:none}
 .fx-page table.fx-info td:first-child{font-weight:700;white-space:nowrap;width:1%;padding-left:0}
 .legal-links{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:14px;font-size:12.5px}
 .legal-links a{color:inherit;opacity:.75;text-decoration:underline}
+.pkg-line{margin:10px 0 12px;font-weight:600;padding:10px 12px;border-radius:12px;background:#fff7fa;border:1px dashed #e7bfd0;font-size:14px;line-height:1.5}.pkg-line small{color:var(--mu)}
 </style>
 </head>
 <body>
@@ -1130,7 +1131,8 @@ const tiersOf = p => (Array.isArray(p?.tiers) ? p.tiers : [])
 const priceForQty = (p, q) => { let pr = +p.price || 0; for (const t of tiersOf(p)) if (q >= t.min && t.price < pr) pr = t.price; return pr; };
 const cartQtyOf = id => cart.reduce((s, i) => (i.id === id && i.bp == null) ? s + i.q : s, 0);
 const itemPrice = it => { if (it.bp != null) return it.bp; const p = byId(it.id); return p ? priceForQty(p, cartQtyOf(it.id)) : 0; };
-const tierLine = p => { const t = tiersOf(p); if (!t.length) return ''; const b = t[t.length - 1]; return `<small class="tb">🏷 ${b.min}+ adet alımda adet başı ${TL(b.price)}</small>`; };
+const bundleLine = p => { const b = p && p.bundle ? byId(p.bundle.with) : null; const bp = num(p && p.bundle && p.bundle.price); if (!b || !(bp > 0)) return ''; const tot = (+p.price || 0) + bp, sep = (+p.price || 0) + (+b.price || 0); return `<div class="pkg-line">🎁 Paket fiyatı: <b>${TL(tot)}</b> <small>(${esc(p.name)} + ${esc(b.name)} birlikte)</small>${sep > tot ? ` <s>${TL(sep)}</s>` : ''}</div>`; };
+  const tierLine = p => { const t = tiersOf(p); if (!t.length) return ''; const b = t[t.length - 1]; return `<small class="tb">🏷 ${b.min}+ adet alımda adet başı ${TL(b.price)}</small>`; };
 const tierHint = (it, i) => {
   if (it.bp != null) return '';
   const p = byId(it.id); if (!p) return '';
@@ -1273,7 +1275,7 @@ const UI = {
         ${rt.n ? `<div class="rtg"><span class="st">${stars(rt.avg)}</span><span>(${rt.n})</span></div>` : ''}
         <div class="price">${TL(p.price)}${p.old ? `<span class="old">${TL(p.old)}</span>` : ''}${dp ? `<span class="dsc">%${dp}</span>` : ''}</div>
         
-        ${tierLine(p)}<div class="dots">${sh.slice(0, 6).map(s => `<i style="background:${esc(s[1])}"></i>`).join('')}</div>
+        ${tierLine(p)}${bundleLine(p)}<div class="dots">${sh.slice(0, 6).map(s => `<i style="background:${esc(s[1])}"></i>`).join('')}</div>
       </div>
     </div>`;
   },
@@ -1417,7 +1419,7 @@ const UI = {
             ? `<b>${rt.avg.toFixed(1)}</b><span class="st">${stars(rt.avg)}</span><a onclick="UI.goSec('revSec')">${rt.n} Değerlendirme</a>`
             : `<a onclick="UI.goSec('revSec')">İlk değerlendirmeyi sen yaz</a>`}</div>
           <div class="pr"><span class="now">${TL(p.price)}</span>${p.old ? `<span class="was">${TL(p.old)}</span>` : ''}${dp ? `<span class="off">%${dp} indirim</span>` : ''}</div>
-          ${this.tierBox(p)}
+          ${bundleLine(p)}${this.tierBox(p)}
           <div style="display:flex;gap:8px;flex-wrap:wrap">
             <span class="chipx">🚚 Sabit kargo ${TL(shipFee())}</span>
             ${inStock ? (num(p.stock) <= 5 ? `<span class="chipx" style="color:var(--warn)">⚠ Son ${num(p.stock)} ürün</span>` : '<span class="chipx ok">✓ Stokta</span>') : '<span class="chipx" style="color:var(--err)">✗ Tükendi</span>'}
