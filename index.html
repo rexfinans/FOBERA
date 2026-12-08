@@ -959,21 +959,6 @@ html body #ft .ftc a:hover{transform:translateY(-2px)!important;color:#fff!impor
 #waBox .wn{text-align:center;font-size:11px;color:#6b6b6b;padding:0 0 10px;background:#f6f6f6}
 body:has(.ov.on) #waw,body:has(.ov.on) #waTip{display:none}
 
-.trust-row{max-width:1180px;margin:22px auto 0;padding:18px 16px;border:1px solid var(--ln);border-radius:16px;background:#fff;display:grid;gap:14px;grid-template-columns:minmax(0,1fr) auto;align-items:center}
-.trust-l b{display:block;font-family:"Playfair Display",serif;font-size:17px;color:#4b3340}
-.trust-l small{color:var(--mu);font-size:12.5px;line-height:1.5}
-.trust-logos{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.tr-card{display:inline-grid;place-items:center;height:26px;min-width:44px;padding:0 8px;border-radius:5px;border:1px solid #e3e3e8;font-weight:800;font-size:12px;background:#fff}
-.tr-visa{color:#1a1f71;font-style:italic;letter-spacing:.04em}
-.tr-mc{position:relative;width:44px;padding:0}
-.tr-mc i{position:absolute;top:4px;width:17px;height:17px;border-radius:50%}
-.tr-mc i:first-child{left:7px;background:#eb001b}
-.tr-mc i:last-child{right:7px;background:#f79e1b;opacity:.92}
-.tr-iz{background:#fff;border-radius:6px;padding:3px 6px;height:26px;width:auto}
-.trust-links{display:flex;flex-wrap:wrap;gap:6px 14px;grid-column:1/-1;border-top:1px solid var(--ln);padding-top:12px}
-.trust-links a{color:var(--mu);font-size:12.5px;text-decoration:none}
-.trust-links a:hover{color:var(--ac2);text-decoration:underline}
-@media(max-width:760px){.trust-row{grid-template-columns:minmax(0,1fr)}}
 </style>
 <style id="tier-css">
 .tb{display:block;margin-top:4px;font-size:11px;color:#a8707f;font-weight:600;line-height:1.3}
@@ -2545,5 +2530,35 @@ document.body.insertAdjacentHTML('beforeend',`<button id="waw" onclick="UI.waTog
 <form class="wf" onsubmit="UI.waSend(event)"><input id="waTxt" placeholder="Mesajınızı yazın…" maxlength="400" autocomplete="off"><button aria-label="WhatsApp'ta gönder">➤</button></form><div class="wn">+90 542 799 85 45 · WhatsApp'ta devam edersiniz</div></div>`);
 setTimeout(()=>{try{if(!sessionStorage.getItem('fb_watip')){sessionStorage.setItem('fb_watip','1');$('waTip').classList.add('on');setTimeout(()=>$('waTip')?.classList.remove('on'),5200)}}catch(e){}},3500);
 </script>
-<script>(function(){var h="<div id=\"trustRow\" class=\"trust-row\" aria-label=\"G\u00fcvenli al\u0131\u015fveri\u015f\">\n  <div class=\"trust-l\"><b>G\u00fcvenli al\u0131\u015fveri\u015f</b><small>\u00d6demeler iyzico altyap\u0131s\u0131yla SSL sertifikas\u0131 ile korunur. Kart bilgileriniz sitemizde saklanmaz.</small></div>\n  <div class=\"trust-logos\">\n    <span class=\"tr-card tr-visa\" aria-label=\"Visa\">VISA</span>\n    <span class=\"tr-card tr-mc\" aria-label=\"MasterCard\"><i></i><i></i></span>\n    <img class=\"tr-iz\" src=\"/iyzico-ile-ode.png\" alt=\"iyzico ile \u00f6de\" loading=\"lazy\" height=\"26\">\n  </div>\n  <nav class=\"trust-links\" aria-label=\"Yasal sayfalar\">\n    <a href=\"/hakkimizda\">Hakk\u0131m\u0131zda</a><a href=\"/iade-ve-teslimat\">Teslimat ve iade</a><a href=\"/gizlilik-sozlesmesi\">Gizlilik</a><a href=\"/mesafeli-satis-sozlesmesi\">Mesafeli sat\u0131\u015f</a><a href=\"/kvkk\">KVKK</a><a href=\"/cerez-politikasi\">\u00c7erezler</a><a href=\"/iletisim\">\u0130leti\u015fim</a>\n  </nav>\n</div>";function put(){var f=document.getElementById("ft");if(!f||document.getElementById("trustRow"))return;f.insertAdjacentHTML("beforeend",h);}put();var t=null;new MutationObserver(function(){clearTimeout(t);t=setTimeout(put,60);}).observe(document.body,{childList:true,subtree:true});})();</script></body>
+<script>
+(function(){
+  var MAP={hakkimizda:'/hakkimizda',iletisim:'/iletisim',sss:'/sss',iade:'/iade-ve-teslimat',gizlilik:'/gizlilik-sozlesmesi',mesafeli:'/mesafeli-satis-sozlesmesi',kvkk:'/kvkk',cerez:'/cerez-politikasi'};
+  var NOTE='SSL sertifikası ile korunan güvenli ödeme · Kart bilgileriniz sitemizde saklanmaz.';
+  var CSS='#ft{padding-bottom:130px}#ft a:hover{text-decoration:underline}#ft .fx-ssl{text-align:center;font-size:12px;color:#9a8f95;margin:14px 0 0;padding:0 16px}';
+  function fixLinks(f){
+    f.querySelectorAll('[onclick*="openPage"]').forEach(function(el){
+      var m=(el.getAttribute('onclick')||'').match(/openPage\(['"]([a-z]+)['"]\)/);
+      if(!m||!MAP[m[1]])return;
+      var a=document.createElement('a');
+      a.href=MAP[m[1]];a.className=el.className;a.textContent=el.textContent;
+      el.parentNode.replaceChild(a,el);
+    });
+  }
+  function put(){
+    var f=document.getElementById('ft');
+    if(!f)return;
+    if(!document.getElementById('trustRow')){
+      var st=document.getElementById('ftFixCss');
+      if(!st){st=document.createElement('style');st.id='ftFixCss';st.textContent=CSS;document.head.appendChild(st);}
+    }
+    fixLinks(f);
+    if(!f.querySelector('.fx-ssl')){
+      var p=document.createElement('p');p.className='fx-ssl';p.textContent=NOTE;f.appendChild(p);
+    }
+  }
+  put();
+  var t=null;
+  new MutationObserver(function(){clearTimeout(t);t=setTimeout(put,60);}).observe(document.body,{childList:true,subtree:true});
+})();
+</script></body>
 </html>

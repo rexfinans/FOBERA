@@ -765,6 +765,21 @@ html[data-adm="dark"] table td,html[data-adm="dark"] .tbl td{background:transpar
   .tbl td::before,table td::before{content:none!important;display:none!important}
   .tbl th,table th{display:table-cell!important}
 }
+
+/* ===== ÜRÜN PENCERESİ · MOBİL TAM EKRAN (kaydır + alt bar sabit) ===== */
+@media(max-width:820px){
+  body:has(#modal.on){overflow:hidden!important}
+  #modal.modal{align-items:stretch!important;justify-content:stretch!important;padding:0!important;background:var(--bg)!important}
+  #modal .mc{width:100%!important;max-width:100%!important;height:100vh!important;height:100dvh!important;max-height:100dvh!important;margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:0 14px!important;background:var(--bg)!important}
+  #modal .mc h2{position:sticky;top:0;z-index:6;background:var(--s);margin:0 -14px 12px;padding:14px 14px 12px;border-bottom:1px solid var(--ln);display:flex;justify-content:space-between;align-items:center}
+  #modal .mc .ft{position:sticky;bottom:0;z-index:6;margin:16px -14px 0!important;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px))!important;background:var(--s)!important;border-top:1px solid var(--ln)!important;box-shadow:0 -10px 24px rgba(120,60,85,.12);display:flex!important;gap:8px;justify-content:stretch!important}
+  #modal .mc .ft .btn{flex:1 1 0;min-width:0;min-height:46px}
+  #modal .mc input,#modal .mc select,#modal .mc textarea{width:100%!important;max-width:100%}
+  #modal .mc .g2,#modal .mc .g3,#modal .mc .g4{grid-template-columns:minmax(0,1fr)!important}
+  #modal .mc .imgs{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+html[data-adm="dark"] #modal .mc .ft{background:var(--s)!important}
+@media(max-width:820px){#modal.modal{position:fixed!important;inset:0!important;z-index:300!important}}
 </style>
 </head>
 <body>
