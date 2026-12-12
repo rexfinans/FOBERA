@@ -816,6 +816,28 @@ html,body{max-width:100%;overflow-x:hidden}
 #modalBody .btn:not(.o):not(.danger):not(.success):not(.gold){background:linear-gradient(135deg,#d94f83,#b9376a);color:#fff}
 @media(max-width:560px){#modalBody .pack-fields{gap:6px}#modalBody .pack-fields .f{font-size:14px!important}#modalBody .pack-card{padding:8px}#modalBody .pack-remove{align-self:center}}
 </style>
+<style id="fx-desk">
+@media (min-width:851px){
+  #app{grid-template-columns:230px minmax(0,1fr)!important;min-height:100vh}
+  main{max-width:none!important;width:100%!important;padding:24px 28px 60px!important;overflow:visible!important}
+  #content{width:100%;min-width:0}
+  .tbl,.tbl-wrap{overflow-x:auto!important;max-height:none!important;margin:0!important;padding:0!important;width:100%;max-width:100%}
+  .tbl-wrap thead th,.tbl thead th{position:static!important;box-shadow:none!important;background:var(--s)!important}
+  table{width:100%;min-width:980px;border-collapse:collapse}
+  table td,table th{white-space:nowrap}
+  table td:nth-child(2){white-space:normal;min-width:200px}
+  .toolbar{position:static!important}
+  table.cards,table.cards tbody,table.cards tr{display:table!important;width:auto}
+  table.cards thead{display:table-header-group!important}
+  table.cards tbody{display:table-row-group!important}
+  table.cards tr{display:table-row!important}
+  table.cards td{display:table-cell!important;border:0!important;padding:10px 8px!important;text-align:left!important;white-space:nowrap}
+  table.cards td:before{content:none!important}
+  table.cards tr:first-child:has(th){display:table-row!important}
+  table.cards thead th{display:table-cell!important}
+}
+</style>
+
 
 </head>
 <body>
@@ -860,6 +882,7 @@ import {
   getFirestore, collection, doc, onSnapshot, addDoc, updateDoc,
   deleteDoc, getDoc, setDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getStorage, ref as sRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBuzB8PaY5dWiLLprsu1e_vksffyn2HBns",
@@ -872,6 +895,7 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
+const storage = getStorage(app);
 const auth = getAuth(app);
 
 const PIN_KEY = 'fobera_admin_pin';
@@ -1702,6 +1726,28 @@ Admin.clearImgs = function() {
 Admin.rmImg = function(i) { state.editingImages.splice(i,1); Admin.renderImgs(); };
 Admin.mvImg = function(i,d) { const j=i+d; if(j<0||j>=state.editingImages.length)return; [state.editingImages[i],state.editingImages[j]]=[state.editingImages[j],state.editingImages[i]]; Admin.renderImgs(); };
 
+/* Görseli Firebase Storage'a yükler (belge boyutu sınırı yok). 1200px'e küçültür, WebP olarak saklar. */
+async function uploadToStorage(file) {
+  const img = await new Promise((res, rej) => {
+    const u = URL.createObjectURL(file);
+    const i = new Image();
+    i.onload = () => { URL.revokeObjectURL(u); res(i); };
+    i.onerror = () => rej(new Error('Görsel açılamadı'));
+    i.src = u;
+  });
+  const sc = Math.min(1, 1200 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(img.width * sc));
+  c.height = Math.max(1, Math.round(img.height * sc));
+  const ctx = c.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(img, 0, 0, c.width, c.height);
+  let blob = await new Promise(r => c.toBlob(r, 'image/webp', 0.86));
+  if (!blob) blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88));
+  const path = `products/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${blob.type.includes('webp') ? 'webp' : 'jpg'}`;
+  const snap = await uploadBytes(sRef(storage, path), blob, { contentType: blob.type, cacheControl: 'public,max-age=31536000' });
+  return { url: await getDownloadURL(snap.ref), size: blob.size, w: c.width, h: c.height };
+}
 Admin.uploadImgs = async function(input) {
   const files = [...input.files];
   if (!files.length) return;
@@ -1714,10 +1760,10 @@ Admin.uploadImgs = async function(input) {
   label.style.pointerEvents = 'none';
   try {
     for (const file of files) {
-      const res = await processImage(file);
+      const res = await uploadToStorage(file);
       state.editingImages.push(res.url);
       Admin.renderImgs();
-      toast(`✓ ${res.format.toUpperCase()} ${res.note||''} · ${Math.round(res.size/1024)}KB`, 'ok');
+      toast(`✓ Yüklendi · ${res.w}×${res.h} · ${Math.round(res.size/1024)}KB`, 'ok');
     }
   } catch(e) { toast('Görsel hatası: ' + e.message, 'err'); }
   finally {

@@ -1068,6 +1068,34 @@ button.x,button.qx,button.lb-x,button.ch-x{font-size:23px}
 @media(max-width:560px){.pi .pr .now{font-size:25px}.buy-quantity-only .qt{width:100%;max-width:220px}.buy-quantity-only .btn{width:100%}.buy-actions{margin-top:8px}.buy-now{min-height:42px;font-size:14px}}
 </style>
 
+<style id="fo-cats-v3">
+.fo-cats-box{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));max-height:70vh}
+.fo-cats-h{padding:12px 14px 9px}
+.fo-cats-h b{font-size:16px}
+.fo-cats-h button{width:32px!important;height:32px!important;font-size:20px!important}
+.fo-cats-l{list-style:none;margin:0;padding:2px 0}
+.fo-cats-l li{border-bottom:1px solid #f3eef0}
+.fo-cats-l li:last-child{border-bottom:0}
+.fo-cats-l button{width:100%;display:flex;align-items:center;gap:10px;background:none;border:0;padding:8px 14px;text-align:left;font-family:inherit;color:#1b1b1f;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.fo-cats-l button:hover,.fo-cats-l button:active{background:#fff6f9}
+.fo-ci{width:32px;height:32px;border-radius:10px;background:#fff0f5;color:#d6336c;display:grid;place-items:center;flex:none}
+.fo-ci svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.fo-ct{flex:1;min-width:0;font-size:13.5px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.fo-cats-l em{font-style:normal;font-size:11px;font-weight:700;color:#7a6470;background:#f5f1f3;border-radius:99px;padding:2px 8px;min-width:22px;text-align:center}
+.fo-cats-l u{text-decoration:none;color:#c4aab5;font-size:18px;line-height:1}
+#menuList button,.tabs button,.fo-cats button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#menuList .sm-list button{padding:9px 14px!important;font-size:13.5px!important;gap:9px!important}
+#menuList .sm-list .sm-ic{width:30px;height:30px}
+#menuList .sm-list .sm-ic svg{width:16px;height:16px}
+#menuList .sm-sec{font-size:9.5px!important;padding:12px 14px 4px!important}
+#menuList .sm-head{padding:16px 14px 12px!important}
+#menuList .sm-head b{font-size:15px!important}
+</style>
+<style id="fo-contact-css">
+.fo-contact{max-width:1200px;margin:22px auto 0;padding-top:18px;border-top:1px solid #f0dce4;font-size:13.5px;line-height:1.6;color:#77636d}
+.fo-contact h4{margin:0 0 8px;font-size:12px;letter-spacing:.14em;color:#26222a}
+.fo-contact p{margin:0 0 6px}.fo-contact a{color:#d6336c;text-decoration:none;word-break:break-all}
+</style>
 </head>
 <body>
 <noscript><h1>FOBERA Kozmetik</h1><p>Makyaj, cilt bakımı ve parfüm ürünleri. Alışveriş için lütfen JavaScript'i etkinleştirin.</p></noscript>
@@ -1348,7 +1376,7 @@ const UI = {
     catch(e){toast('Mesaj gönderilemedi. Firebase izinlerini kontrol edin.','err');}
   },
   openPage(title) { this.open('page'); const body=$('pageBody'); if(body) body.innerHTML=`<div style="padding:14px"><h2 style="color:#513744;margin-bottom:12px">${esc(title)}</h2><p style="color:#806f77">${title==='Hakkımızda'?'FOBERA Kozmetik olarak güzellik ve kişisel bakım ürünlerini güvenle sizlerle buluşturmayı hedefliyoruz.':title==='İletişim'?'Bize canlı destek bölümünden yazabilir veya mağaza iletişim bilgileri üzerinden ulaşabilirsiniz.':'Sipariş, ödeme, kargo ve iade sorularınız için canlı destek ekibimize mesaj gönderebilirsiniz.'}</p><button class="btn ac" style="margin-top:18px" onclick="UI.open('chat');UI.loadChat()">Canlı Desteğe Yaz</button></div>`; },
-  setCat(cat) { filterState.cat = cat; filterState.limit = 25; filterState.q = ''; if($('q')) $('q').value = ''; this.closeAll(); this.drawGrid(); this.scrollTo('chips'); },
+  setCat(cat) { filterState.cat = cat; filterState.limit = 25; filterState.q = ''; if($('q')) $('q').value = ''; this.closeAll(); this.drawGrid(); this.scrollTo('grid'); },
   setBrand(b) { filterState.brand = b; filterState.limit = 25; this.drawGrid(); },
   setPrice(p) { filterState.price = p; filterState.limit = 25; this.drawGrid(); },
   setSort(s) { filterState.sort = s; this.drawGrid(); },
@@ -2063,9 +2091,19 @@ function renderHero() {
 }
 
 function attachListeners() {
+  const menuHost = document.getElementById('menuList');
+  if (menuHost) menuHost.addEventListener('click', e => {
+    if (!e.target.closest('button')) return;
+    // Menüyü history'ye dokunmadan kapat (closeAll geri gidip yeni açılan ekranı kapatıyordu).
+    const st = history.state;
+    if (st && st.depth) history.replaceState({...st, depth: 0}, '', location.href);
+    document.querySelectorAll('.ov.on').forEach(o => o.classList.remove('on'));
+  }, true);
   onSnapshot(collection(db, 'products'), snap => {
     PRODUCTS = snap.docs.map(d => ({id: d.id, ...d.data()}));
     READY.products = true;
+    try{ localStorage.setItem('fo_cache_v1', JSON.stringify({p:PRODUCTS,s:SETTINGS})); }catch(e){}
+    try{ UI.drawCategoryTiles(); }catch(e){}
     // Sepeti ancak ürün kataloğu geldikten sonra doğrula. İlk açılışta PRODUCTS boş olduğu için erken filtreleme yapılmaz.
     const before = cart.length;
     cart = cart.filter(i => i && i.id && byId(i.id));
@@ -2078,6 +2116,7 @@ function attachListeners() {
 
   onSnapshot(doc(db, 'settings', 'main'), d => {
     SETTINGS = d.exists() ? d.data() : {};
+    try{ localStorage.setItem('fo_cache_v1', JSON.stringify({p:PRODUCTS,s:SETTINGS})); }catch(e){}
     renderTopbar(); renderFooter(); renderMenu(); UI.drawChips(); applyLook();
   }, e => console.warn('settings:', e));
 
@@ -2094,6 +2133,12 @@ function attachListeners() {
 }
 
 function init() {
+  // Son bilinen veriyi hemen göster (ağ beklemeden), sonra Firestore canlı verisiyle güncelle.
+  try{
+    const c=JSON.parse(localStorage.getItem('fo_cache_v1')||'null');
+    if(c&&Array.isArray(c.p)&&c.p.length){ PRODUCTS=c.p; SETTINGS=c.s||{}; READY.products=true;
+      try{ UI.drawCategoryTiles(); UI.drawGrid(); UI.drawRails(); }catch(e){} }
+  }catch(e){}
   // Ürün snapshot'ı gelmeden cart'ı filtreleme; Firebase yüklenene kadar kayıtlı sepeti koru.
   updateBadges();
   renderTopbar();
@@ -2551,7 +2596,7 @@ function FO_HOURS(){return SETTINGS.hours||'Hafta içi 09:00 – 18:00';}
 function paintMenu(){
     const el=document.getElementById('menuList'); if(!el) return;
     let L=[]; try{L=visible()}catch(e){}
-    const w=(typeof waNum==='function')?waNum():'';
+    const w=(()=>{try{return waNum()}catch(e){return ''}})();
     const P={
       tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="8" cy="8" r="1.4"/>',
       spark:'<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>',
@@ -2570,8 +2615,6 @@ function paintMenu(){
     const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]||P.tag}</svg>`;
     const li=(icon,label,fn,cnt)=>`<li><button onclick="${fn}"><span class="sm-ic">${svg(icon)}</span><span class="sm-t">${label}</span>${cnt!=null?`<em>${cnt}</em>`:''}<u>›</u></button></li>`;
     el.innerHTML=`<div class="sm-head">${FO_LOGO()}<div><b>FOBERA</b><small>Kozmetik ve güzellik</small></div></div>
-      <div class="sm-sec">Kategoriler</div>
-      <ul class="sm-list">${cats().map(c=>li('tag',esc(c),`UI.setCat(${jq(c)})`,L.filter(p=>p.cat===c).length)).join('')}</ul>
       <div class="sm-sec">Hızlı erişim</div>
       <ul class="sm-list">
         ${li('spark','Kampanyalar',"UI.setCat('Kampanyalar')")}
@@ -2597,7 +2640,7 @@ function paintMenu(){
   }
   function paintFooter(){
     const el=document.getElementById('ft'); if(!el) return;
-    const w=(typeof waNum==='function')?waNum():'';
+    const w=(()=>{try{return waNum()}catch(e){return ''}})();
     const ico={
       ig:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/></svg>',
       wa:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg>',
@@ -2644,6 +2687,35 @@ function renderMenu(){ try{ paintMenu(); }catch(e){ console.warn('menu',e); } }
 function renderFooter(){ try{ paintFooter(); }catch(e){ console.warn('footer',e); } }
 
 
+  const FO_IC={
+    dudak:'<path d="M3 12c2-3 5-4 9-1 4-3 7-2 9 1-2 4-5 6-9 4-4 2-7 0-9-4z"/><path d="M3 12h18"/>',
+    yuz:'<circle cx="12" cy="12" r="9"/><path d="M9 10h.01M15 10h.01M9 15c1.5 1.5 4.5 1.5 6 0"/>',
+    goz:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.8"/>',
+    cilt:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>',
+    set:'<path d="M4 9h16v11H4z"/><path d="M3 5h18v4H3zM12 9v11"/>',
+    parfum:'<path d="M9 3h6v3l2 3v11H7V9l2-3z"/><path d="M10 14h4"/>',
+    aksesuar:'<path d="M12 3l2.6 5.6L21 9.3l-4.5 4.3L17.6 20 12 16.9 6.4 20l1.1-6.4L3 9.3l6.4-.7z"/>',
+    sac:'<path d="M6 20c0-6 2-10 6-14 4 4 6 8 6 14"/><path d="M9 13c1 1 2 1.5 3 1.5s2-.5 3-1.5"/>',
+    tirnak:'<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>',
+    canta:'<path d="M5 8h14l-1 13H6zM9 8a3 3 0 0 1 6 0"/>',
+    tum:'<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/>',
+    tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="8" cy="8" r="1.4"/>'
+  };
+  const foCatKey=n=>{
+    const k=String(n).toLocaleLowerCase('tr-TR');
+    if(/dudak/.test(k)) return 'dudak';
+    if(/maskara|eyeliner|göz|goz/.test(k)) return 'goz';
+    if(/yüz|yuz/.test(k)) return 'yuz';
+    if(/cilt/.test(k)) return 'cilt';
+    if(/parf/.test(k)) return 'parfum';
+    if(/saç|sac/.test(k)) return 'sac';
+    if(/kirpik|tırnak|tirnak|takma/.test(k)) return 'tirnak';
+    if(/çanta|canta/.test(k)) return 'canta';
+    if(/aksesuar/.test(k)) return 'aksesuar';
+    if(/set/.test(k)) return 'set';
+    return 'tag';
+  };
+  const foIcon=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${FO_IC[k]||FO_IC.tag}</svg>`;
   window.FO_openCats=function(){
     let ov=document.getElementById('foCats');
     if(!ov){
@@ -2652,9 +2724,11 @@ function renderFooter(){ try{ paintFooter(); }catch(e){ console.warn('footer',e)
       ov.addEventListener('click',e=>{ if(e.target===ov) FO_closeCats(); });
     }
     let L=[]; try{L=visible()}catch(e){}
-    ov.innerHTML=`<div class="fo-cats-box" role="dialog" aria-label="Kategoriler">
-      <div class="fo-cats-h"><b>Kategoriler</b><button onclick="FO_closeCats()" aria-label="Kapat">×</button></div>
-      <ul class="sm-list">${cats().map(c=>`<li><button onclick="FO_pickCat(${jq(c)})"><span class="sm-t">${esc(c)}</span><em>${L.filter(p=>p.cat===c).length}</em><u>›</u></button></li>`).join('')}</ul>
+    const items=cats().map(c=>({c,n:L.filter(p=>p.cat===c).length})).filter(x=>x.n>0);
+    const row=(key,label,fn,n)=>`<li><button type="button" onclick="${fn}"><span class="fo-ci">${foIcon(key)}</span><span class="fo-ct">${label}</span><em>${n}</em><u>›</u></button></li>`;
+    ov.innerHTML=`<div class="fo-cats-box" role="dialog" aria-modal="true" aria-label="Kategoriler">
+      <div class="fo-cats-h"><b>Kategoriler</b><button type="button" onclick="FO_closeCats()" aria-label="Kapat">×</button></div>
+      <ul class="fo-cats-l">${row('tum','Tüm ürünler',"FO_pickCat('')",L.length)}${items.map(x=>row(foCatKey(x.c),esc(x.c),`FO_pickCat(${jq(x.c)})`,x.n)).join('')}</ul>
     </div>`;
     ov.classList.add('on');
   };
@@ -2689,11 +2763,12 @@ const waNum=()=>{let n=String(SETTINGS.whatsapp||(SETTINGS.social&&SETTINGS.soci
 UI.wa=function(t){const n=waNum();if(!n)return toast('WhatsApp numarası henüz tanımlanmadı','err');window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t||'Merhaba, FOBERA Kozmetik hakkında bilgi almak istiyorum.'),'_blank','noopener')};
 const open8=UI.open;UI.open=function(n,...a){if(n==='chat')return UI.wa();return open8.call(this,n,...a)};UI.loadChat=function(){};
 document.addEventListener('click',e=>{const s=e.target.closest('.hero-slide');if(!s||e.target.closest('button')||s.dataset.link)return;UI.setCat('');setTimeout(()=>{(document.getElementById('grid')||document.getElementById('products')||document.querySelector('.grid'))?.scrollIntoView({behavior:'smooth'})},80)});
-UI.drawCategoryTiles=function(){const h=$('categoryTiles');if(!h)return;const list=[...new Set([...cats(),...visible().map(p=>p.cat).filter(Boolean)])];
+UI.drawCategoryTiles=function(){const h=$('categoryTiles');if(!h)return;const list=[...new Set([...cats(),...visible().map(p=>p.cat).filter(Boolean)])].filter(c=>visible().some(p=>p.cat===c));
   h.innerHTML=`<button class="category-tile" onclick="UI.setCat('')"><span class="ci-ring">${ico('star')}</span><b>Tüm Ürünler</b><small>${visible().length}</small></button>`+list.map(c=>`<button class="category-tile" onclick="UI.setCat(${jq(c)})"><span class="ci-ring">${ico(c)}</span><b>${esc(c)}</b><small>${visible().filter(p=>p.cat===c).length}</small></button>`).join('');};
 UI.drawCategoryTiles();
 const dc8=UI.drawCart;UI.drawCart=function(){dc8.call(this);const s=cartSubtotal();document.querySelectorAll('[onclick*="startCheckout"]').forEach(b=>{b.disabled=cart.length>0&&s<minOrder();b.style.opacity=b.disabled?'.5':''})};
 const rf8=renderFooter;renderFooter=function(){rf8();const f=$('ft');if(!f)return;const t=String(SETTINGS.tel||'').replace(/\s/g,'');f.insertAdjacentHTML('beforeend',`<div class="ftc"><a href="#" onclick="event.preventDefault();UI.account('up')">Üye ol</a><a href="#" onclick="event.preventDefault();UI.account('in')">Giriş yap</a></div>`)};
+const rf9=renderFooter;renderFooter=function(){rf9();const f=$('ft');if(!f)return;f.querySelectorAll('.fo-contact').forEach(n=>n.remove());f.insertAdjacentHTML('beforeend',`<div class="fo-contact"><h4>İLETİŞİM</h4><p><b>FOBERA Kozmetik</b><br>Mehmet Şirin Kılıç</p><p>Zeynelabidin Mah. Selman İpak Sk. Yaltek İş Merkezi<br>Kat 2 No 242 · Nusaybin / Mardin</p><p><a href="mailto:Fobera_kozmetik@hotmail.com">Fobera_kozmetik@hotmail.com</a></p></div>`)};
 const al8=applyLook;applyLook=function(){al8();const t=$('topbar');if(t&&!SETTINGS.topText)t.textContent=`Minimum sipariş ${TL(minOrder())} · Sabit kargo ${TL(shipFee())}`;};
 /* üyelik */
 const realUser=()=>auth.currentUser&&!auth.currentUser.isAnonymous?auth.currentUser:null;
