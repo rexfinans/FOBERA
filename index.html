@@ -1353,7 +1353,7 @@ const UI = {
     catch(e){toast('Mesaj gönderilemedi. Firebase izinlerini kontrol edin.','err');}
   },
   openPage(title) { this.open('page'); const body=$('pageBody'); if(body) body.innerHTML=`<div style="padding:14px"><h2 style="color:#513744;margin-bottom:12px">${esc(title)}</h2><p style="color:#806f77">${title==='Hakkımızda'?'FOBERA Kozmetik olarak güzellik ve kişisel bakım ürünlerini güvenle sizlerle buluşturmayı hedefliyoruz.':title==='İletişim'?'Bize canlı destek bölümünden yazabilir veya mağaza iletişim bilgileri üzerinden ulaşabilirsiniz.':'Sipariş, ödeme, kargo ve iade sorularınız için canlı destek ekibimize mesaj gönderebilirsiniz.'}</p><button class="btn ac" style="margin-top:18px" onclick="UI.open('chat');UI.loadChat()">Canlı Desteğe Yaz</button></div>`; },
-  setCat(cat) { filterState.cat = cat; filterState.limit = 25; filterState.q = ''; if($('q')) $('q').value = ''; this.closeAll(); this.drawGrid(); this.scrollTo('chips'); },
+  setCat(cat) { filterState.cat = cat; filterState.limit = 25; filterState.q = ''; if($('q')) $('q').value = ''; this.closeAll(); this.drawGrid(); this.scrollTo('grid'); },
   setBrand(b) { filterState.brand = b; filterState.limit = 25; this.drawGrid(); },
   setPrice(p) { filterState.price = p; filterState.limit = 25; this.drawGrid(); },
   setSort(s) { filterState.sort = s; this.drawGrid(); },
@@ -2068,9 +2068,18 @@ function renderHero() {
 }
 
 function attachListeners() {
+  const menuHost = document.getElementById('menuList');
+  if (menuHost) menuHost.addEventListener('click', e => {
+    if (!e.target.closest('button')) return;
+    const st = history.state;
+    if (st && st.depth) history.replaceState({...st, depth: 0}, '', location.href);
+    document.querySelectorAll('.ov.on').forEach(o => o.classList.remove('on'));
+  }, true);
   onSnapshot(collection(db, 'products'), snap => {
     PRODUCTS = snap.docs.map(d => ({id: d.id, ...d.data()}));
     READY.products = true;
+    try{ UI.drawCategoryTiles(); }catch(e){}
+    try{ localStorage.setItem('fo_cache_v1', JSON.stringify({p:PRODUCTS,s:SETTINGS})); }catch(e){}
     // Sepeti ancak ürün kataloğu geldikten sonra doğrula. İlk açılışta PRODUCTS boş olduğu için erken filtreleme yapılmaz.
     const before = cart.length;
     cart = cart.filter(i => i && i.id && byId(i.id));
@@ -2083,6 +2092,7 @@ function attachListeners() {
 
   onSnapshot(doc(db, 'settings', 'main'), d => {
     SETTINGS = d.exists() ? d.data() : {};
+    try{ localStorage.setItem('fo_cache_v1', JSON.stringify({p:PRODUCTS,s:SETTINGS})); }catch(e){}
     renderTopbar(); renderFooter(); renderMenu(); UI.drawChips(); applyLook();
   }, e => console.warn('settings:', e));
 
@@ -2099,6 +2109,11 @@ function attachListeners() {
 }
 
 function init() {
+  try{
+    const c=JSON.parse(localStorage.getItem('fo_cache_v1')||'null');
+    if(c&&Array.isArray(c.p)&&c.p.length){ PRODUCTS=c.p; SETTINGS=c.s||{}; READY.products=true;
+      try{ UI.drawCategoryTiles(); UI.drawGrid(); UI.drawRails(); }catch(e){} }
+  }catch(e){}
   // Ürün snapshot'ı gelmeden cart'ı filtreleme; Firebase yüklenene kadar kayıtlı sepeti koru.
   updateBadges();
   renderTopbar();
@@ -2694,12 +2709,11 @@ const waNum=()=>{let n=String(SETTINGS.whatsapp||(SETTINGS.social&&SETTINGS.soci
 UI.wa=function(t){const n=waNum();if(!n)return toast('WhatsApp numarası henüz tanımlanmadı','err');window.open('https://wa.me/'+n+'?text='+encodeURIComponent(t||'Merhaba, FOBERA Kozmetik hakkında bilgi almak istiyorum.'),'_blank','noopener')};
 const open8=UI.open;UI.open=function(n,...a){if(n==='chat')return UI.wa();return open8.call(this,n,...a)};UI.loadChat=function(){};
 document.addEventListener('click',e=>{const s=e.target.closest('.hero-slide');if(!s||e.target.closest('button')||s.dataset.link)return;UI.setCat('');setTimeout(()=>{(document.getElementById('grid')||document.getElementById('products')||document.querySelector('.grid'))?.scrollIntoView({behavior:'smooth'})},80)});
-UI.drawCategoryTiles=function(){const h=$('categoryTiles');if(!h)return;const list=[...new Set([...cats(),...visible().map(p=>p.cat).filter(Boolean)])];
+UI.drawCategoryTiles=function(){const h=$('categoryTiles');if(!h)return;const list=[...new Set([...cats(),...visible().map(p=>p.cat).filter(Boolean)])].filter(c=>visible().some(p=>p.cat===c));
   h.innerHTML=`<button class="category-tile" onclick="UI.setCat('')"><span class="ci-ring">${ico('star')}</span><b>Tüm Ürünler</b><small>${visible().length}</small></button>`+list.map(c=>`<button class="category-tile" onclick="UI.setCat(${jq(c)})"><span class="ci-ring">${ico(c)}</span><b>${esc(c)}</b><small>${visible().filter(p=>p.cat===c).length}</small></button>`).join('');};
 UI.drawCategoryTiles();
 const dc8=UI.drawCart;UI.drawCart=function(){dc8.call(this);const s=cartSubtotal();document.querySelectorAll('[onclick*="startCheckout"]').forEach(b=>{b.disabled=cart.length>0&&s<minOrder();b.style.opacity=b.disabled?'.5':''})};
-const rf8=renderFooter;renderFooter=function(){rf8();const f=$('ft');if(!f)return;const t=String(SETTINGS.tel||'').replace(/\s/g,'');f.insertAdjacentHTML('beforeend',`<div class="ftc"><a href="#" onclick="event.preventDefault();UI.account('up')">Üye ol</a><a href="#" onclick="event.preventDefault();UI.account('in')">Giriş yap</a></div>`)};
-const rf9=renderFooter;renderFooter=function(){rf9();const f=$('ft');if(!f)return;f.querySelectorAll('.fo-contact').forEach(n=>n.remove());f.insertAdjacentHTML('beforeend',`<div class="fo-contact"><h4>İLETİŞİM</h4><p><b>FOBERA Kozmetik</b><br>Mehmet Şirin Kılıç</p><p>Zeynelabidin Mah. Selman İpak Sk. Yaltek İş Merkezi<br>Kat 2 No 242 · Nusaybin / Mardin</p><p><a href="mailto:Fobera_kozmetik@hotmail.com">Fobera_kozmetik@hotmail.com</a></p></div>`)};
+const rf8=renderFooter;renderFooter=function(){rf8();const f=$('ft');if(!f)return;f.querySelectorAll('.fo-contact').forEach(n=>n.remove());f.insertAdjacentHTML('beforeend',`<div class="fo-contact"><h4>İLETİŞİM</h4><p><b>FOBERA Kozmetik</b><br>Mehmet Şirin Kılıç</p><p>Zeynelabidin Mah. Selman İpak Sk. Yaltek İş Merkezi<br>Kat 2 No 242 · Nusaybin / Mardin</p><p><a href="mailto:Fobera_kozmetik@hotmail.com">Fobera_kozmetik@hotmail.com</a></p></div>`);const t=String(SETTINGS.tel||'').replace(/\s/g,'');f.insertAdjacentHTML('beforeend',`<div class="ftc"><a href="#" onclick="event.preventDefault();UI.account('up')">Üye ol</a><a href="#" onclick="event.preventDefault();UI.account('in')">Giriş yap</a></div>`)};
 const al8=applyLook;applyLook=function(){al8();const t=$('topbar');if(t&&!SETTINGS.topText)t.textContent=`Minimum sipariş ${TL(minOrder())} · Sabit kargo ${TL(shipFee())}`;};
 /* üyelik */
 const realUser=()=>auth.currentUser&&!auth.currentUser.isAnonymous?auth.currentUser:null;

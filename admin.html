@@ -743,6 +743,32 @@ html[data-adm=dark] :is([style*="color:#0"],[style*="color:#1"],[style*="color:#
 html[data-adm=dark] .fx-donut:after,html[data-adm=dark] .fx-dot{background:var(--s);fill:var(--s)}
 html[data-adm=dark] .ib2-im{background:#0f1117!important}
 html[data-adm=dark] .modal,html[data-adm=dark] .fxs-b{background:#000a}
+/* ---- v5: PC tam ekran, ürün/stok tablosu sığdırma, mobil kart görünümü ---- */
+@media (min-width: 851px){
+  #app{width:100%}
+  main{max-width:none!important;width:100%;padding:26px 32px 60px}
+}
+.tbl{overflow-x:visible;margin:0;padding:0}
+table{table-layout:auto}
+th,td{padding:10px 8px;vertical-align:middle}
+.thumb{width:44px;height:44px}
+.inline{width:78px}
+.actions{flex-wrap:wrap;gap:6px}
+td small{white-space:normal}
+@media (max-width: 760px){
+  .tbl table thead{display:none}
+  .tbl table,.tbl tbody{display:block;width:100%}
+  .tbl tr{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:12px 2px;border-bottom:1px solid var(--ln)}
+  .tbl td{border:0;padding:0;min-width:0}
+  .tbl td:nth-child(1){grid-row:span 3}
+  .tbl td:nth-child(2){grid-column:2 / 4}
+  .tbl td:nth-child(3){display:none}
+  .tbl td:nth-child(4){grid-column:2}
+  .tbl td:nth-child(5){grid-column:3;justify-self:end}
+  .tbl td:nth-child(6){grid-column:2;justify-self:start}
+  .tbl td:nth-child(7){grid-column:2 / 4}
+  .thumb{width:52px;height:52px}
+}
 </style>
 
 <style id="fobera-final-admin-fixes">
@@ -816,23 +842,6 @@ html,body{max-width:100%;overflow-x:hidden}
 #modalBody .btn:not(.o):not(.danger):not(.success):not(.gold){background:linear-gradient(135deg,#d94f83,#b9376a);color:#fff}
 @media(max-width:560px){#modalBody .pack-fields{gap:6px}#modalBody .pack-fields .f{font-size:14px!important}#modalBody .pack-card{padding:8px}#modalBody .pack-remove{align-self:center}}
 </style>
-<style id="fx-desk">
-@media (min-width:851px){
-  main{max-width:none!important;width:100%!important}
-  .tbl,.tbl-wrap{overflow-x:auto!important;max-height:none!important;width:100%;max-width:100%}
-  table.cards{display:table!important;width:100%!important}
-  table.cards tbody,table.cards tr{display:table!important;width:auto}
-  table.cards thead{display:table-header-group!important}
-  table.cards tbody{display:table-row-group!important}
-  table.cards tr{display:table-row!important}
-  table.cards td,table.cards th{display:table-cell!important;border:0!important;text-align:left!important;white-space:nowrap}
-  table.cards td:before{content:none!important}
-  table.cards thead th{display:table-cell!important;border-bottom:1px solid var(--ln)!important}
-  table.cards tbody td{border-bottom:1px solid var(--ln)!important}
-  .tbl-wrap thead th,.tbl thead th{position:static!important;box-shadow:none!important}
-}
-</style>
-
 
 </head>
 <body>
@@ -877,7 +886,6 @@ import {
   getFirestore, collection, doc, onSnapshot, addDoc, updateDoc,
   deleteDoc, getDoc, setDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
-import { getStorage, ref as sRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBuzB8PaY5dWiLLprsu1e_vksffyn2HBns",
@@ -890,7 +898,6 @@ const firebaseConfig = {
 
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
-const storage = getStorage(app);
 const auth = getAuth(app);
 
 const PIN_KEY = 'fobera_admin_pin';
@@ -947,7 +954,7 @@ async function processImage(file, opts = {}) {
     i.onerror = () => rej(new Error('Görsel açılamadı'));
     i.src = dataUrl;
   });
-  const LIMIT = 230000; // base64 karakter (Firestore 1 MB belge sınırı için)
+  const LIMIT = 105000; // base64 karakter — 8 görsel toplamda Firestore 1 MB belge sınırının altında kalsın
   const maxSide = Math.max(img.width, img.height);
 
   const drawAt = (w, h) => {
@@ -1721,28 +1728,6 @@ Admin.clearImgs = function() {
 Admin.rmImg = function(i) { state.editingImages.splice(i,1); Admin.renderImgs(); };
 Admin.mvImg = function(i,d) { const j=i+d; if(j<0||j>=state.editingImages.length)return; [state.editingImages[i],state.editingImages[j]]=[state.editingImages[j],state.editingImages[i]]; Admin.renderImgs(); };
 
-/* Görseli Firebase Storage'a yükler (belge boyutu sınırı yok). 1200px'e küçültür, WebP olarak saklar. */
-async function uploadToStorage(file) {
-  const img = await new Promise((res, rej) => {
-    const u = URL.createObjectURL(file);
-    const i = new Image();
-    i.onload = () => { URL.revokeObjectURL(u); res(i); };
-    i.onerror = () => rej(new Error('Görsel açılamadı'));
-    i.src = u;
-  });
-  const sc = Math.min(1, 1200 / Math.max(img.width, img.height));
-  const c = document.createElement('canvas');
-  c.width = Math.max(1, Math.round(img.width * sc));
-  c.height = Math.max(1, Math.round(img.height * sc));
-  const ctx = c.getContext('2d');
-  ctx.imageSmoothingQuality = 'high';
-  ctx.drawImage(img, 0, 0, c.width, c.height);
-  let blob = await new Promise(r => c.toBlob(r, 'image/webp', 0.86));
-  if (!blob) blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.88));
-  const path = `products/${Date.now()}_${Math.random().toString(36).slice(2, 8)}.${blob.type.includes('webp') ? 'webp' : 'jpg'}`;
-  const snap = await uploadBytes(sRef(storage, path), blob, { contentType: blob.type, cacheControl: 'public,max-age=31536000' });
-  return { url: await getDownloadURL(snap.ref), size: blob.size, w: c.width, h: c.height };
-}
 Admin.uploadImgs = async function(input) {
   const files = [...input.files];
   if (!files.length) return;
@@ -1755,10 +1740,10 @@ Admin.uploadImgs = async function(input) {
   label.style.pointerEvents = 'none';
   try {
     for (const file of files) {
-      const res = await uploadToStorage(file);
+      const res = await processImage(file);
       state.editingImages.push(res.url);
       Admin.renderImgs();
-      toast(`✓ Yüklendi · ${res.w}×${res.h} · ${Math.round(res.size/1024)}KB`, 'ok');
+      toast(`✓ ${res.format.toUpperCase()} ${res.note||''} · ${Math.round(res.size/1024)}KB`, 'ok');
     }
   } catch(e) { toast('Görsel hatası: ' + e.message, 'err'); }
   finally {
