@@ -2116,7 +2116,7 @@ function attachListeners() {
 
   onSnapshot(doc(db, 'settings', 'main'), d => {
     SETTINGS = d.exists() ? d.data() : {};
-    try{ localStorage.setItem('fo_cache_v1', JSON.stringify({p:PRODUCTS,s:SETTINGS})); }catch(e){}
+    try{ if(PRODUCTS.length) localStorage.setItem('fo_cache_v1', JSON.stringify({p:PRODUCTS,s:SETTINGS})); }catch(e){}
     renderTopbar(); renderFooter(); renderMenu(); UI.drawChips(); applyLook();
   }, e => console.warn('settings:', e));
 

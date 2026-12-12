@@ -1170,6 +1170,11 @@ Admin.logout = async function() {
   Admin.initLogin();
 };
 
+async function fullProd(p) {
+  if (!p || !p._lite) return p;
+  try { const s = await getDoc(doc(db, 'products', p.id)); if (s.exists()) return {id: p.id, ...s.data()}; } catch (e) {}
+  return p;
+}
 Admin.showApp = function() {
   $('login').classList.add('hidden');
   $('app').classList.remove('hidden');
@@ -1389,8 +1394,10 @@ Admin.delProd = async function(id) {
   catch(e) { toast('Hata: ' + e.message, 'err'); }
 };
 Admin.copyProd = async function(id) {
-  const p = state.products.find(x => x.id === id);
+  let p = state.products.find(x => x.id === id);
   if (!p) return;
+  if (p._lite) p = await fullProd(p);
+  if (p._lite) { toast('Ürün verisi yüklenemedi, tekrar deneyin', 'err'); return; }
   const c = {...p}; delete c.id; delete c.createdAt;
   c.name = p.name + ' (kopya)'; c.off = true; c.createdAt = serverTimestamp();
   try { await addDoc(collection(db, 'products'), c); toast('Kopyalandı (gizli)', 'ok'); }
@@ -1398,7 +1405,15 @@ Admin.copyProd = async function(id) {
 };
 
 /* ---------- PRODUCT EDITOR ---------- */
-Admin.openProductEditor = function(id) {
+Admin.openProductEditor = function(id, _full) {
+  const cur = id ? state.products.find(x => x.id === id) : null;
+  if (cur && cur._lite && !_full) {
+    fullProd(cur).then(full => {
+      if (!full._lite) state.products = state.products.map(x => x.id === id ? full : x);
+      Admin.openProductEditor(id, true);
+    });
+    return;
+  }
   const p = id ? state.products.find(x => x.id === id) : null;
   state.editingProduct = p;
   state.editingImages = p ? [...(p.img||[])] : [];
@@ -2491,8 +2506,19 @@ Admin.replyChat = async function(event, clientId) {
 
 /* ---------- LISTENERS ---------- */
 function attachListeners() {
+  // Ürünleri önce yerel önbellekten hemen göster (görsel verisi olmadan, hafif).
+  try {
+    const c = JSON.parse(localStorage.getItem('fo_admin_products_v2') || 'null');
+    if (Array.isArray(c) && c.length) state.products = c;
+  } catch (e) {}
   onSnapshot(collection(db, 'products'), snap => {
     state.products = snap.docs.map(d => ({id: d.id, ...d.data()}));
+    try {
+      localStorage.setItem('fo_admin_products_v2', JSON.stringify(state.products.map(p => {
+        const {img, sh, ...rest} = p;
+        return {...rest, img: (img || []).filter(u => typeof u === 'string' && !u.startsWith('data:')), _lite: true};
+      })));
+    } catch (e) {}
     if (['prods','dash'].includes(state.currentTab)) Admin.render();
     Admin.renderTabs();
   }, e => console.error('products:', e));
@@ -2503,6 +2529,7 @@ function attachListeners() {
     Admin.renderTabs();
   }, e => console.error('orders:', e));
 
+  setTimeout(() => {
   onSnapshot(collection(db, 'coupons'), snap => {
     state.coupons = snap.docs.map(d => ({id: d.id, ...d.data()}));
     if (state.currentTab === 'coup') Admin.render();
@@ -2531,6 +2558,7 @@ function attachListeners() {
     Admin.renderTabs();
   }, e => console.error('callbacks:', e));
 
+  }, 1200);
   onSnapshot(doc(db, 'settings', 'main'), d => {
     state.settings = d.exists() ? d.data() : {};
     if (['sett','slides','pay'].includes(state.currentTab)) { state.slidesDraft = null; Admin.render(); }
@@ -2660,7 +2688,7 @@ Admin.waEditQr=()=>{const v=prompt('Hazır yanıtlar (her satıra bir tane):',QR
 Admin.waClose=async(id,close)=>{try{await setDoc(doc(db,'chatSessions',id),{clientId:id,status:close?'closed':'open',closedAt:close?serverTimestamp():null,updatedAt:serverTimestamp()},{merge:true});toast(close?'Destek kapatıldı':'Görüşme yeniden açıldı','ok');}catch(e){toast('Hata: '+e.message,'err');}};
 Admin.waDel=async id=>{if(!confirm('Bu sohbet ve tüm mesajları kalıcı olarak silinsin mi?'))return;const c=convs().find(x=>x.id===id);try{for(const m of c?.rows||[])await deleteDoc(doc(db,'supportMessages',m.id));await deleteDoc(doc(db,'chatSessions',id)).catch(()=>{});sel=null;drawn={};toast('Sohbet silindi','ok');}catch(e){toast('Silinemedi: '+e.message,'err');}};
 pages.chat=chatPage;
-onSnapshot(collection(db,'chatSessions'),s=>{state.chatSessions={};s.docs.forEach(d=>state.chatSessions[d.id]=d.data());if(state.currentTab==='chat')chatPage();},e=>console.warn('chatSessions:',e));
+setTimeout(() => { onSnapshot(collection(db,'chatSessions'),s=>{state.chatSessions={};s.docs.forEach(d=>state.chatSessions[d.id]=d.data());if(state.currentTab==='chat')chatPage();},e=>console.warn('chatSessions:',e)); }, 1200);
 const rt0=Admin.renderTabs;Admin.renderTabs=function(){rt0();const n=state.supportMessages.filter(m=>m.role==='customer'&&!m.read).length;
   if(lastUn!==null&&n>lastUn){try{const a=new AudioContext(),o=a.createOscillator();o.frequency.value=660;o.connect(a.destination);o.start();o.stop(a.currentTime+.18);}catch(e){}navigator.vibrate?.(150);toast('Yeni destek mesajı','ok');}
   lastUn=n;if(state.currentTab==='chat'&&g('wa')){drawList();drawThread();}};
@@ -2674,7 +2702,7 @@ pages.returns=function(){const L=[...state.returns].sort((a,b)=>T(b)-T(a));
   <div class="fxrow"><select class="f" onchange="Admin.retSet('${r.id}',this.value)">${RS.map(s=>`<option ${r.status===s?'selected':''}>${s}</option>`).join('')}</select>${ph?`<a class="btn o" target="_blank" rel="noopener" href="https://wa.me/${ph}?text=${encodeURIComponent('Merhaba, '+(r.ref||'')+' numaralı iade talebiniz: '+(r.status||'Yeni'))}">WhatsApp</a>`:''}<button class="btn o" onclick="Admin.retDel('${r.id}')">Sil</button></div></div>`}).join('')||'<div class="cd"><p>Henüz iade talebi yok.</p></div>');};
 Admin.retSet=async(id,s)=>{try{await updateDoc(doc(db,'returns',id),{status:s,updatedAt:serverTimestamp()});toast('Durum güncellendi','ok');}catch(e){toast('Hata: '+e.message,'err');}};
 Admin.retDel=async id=>{if(!confirm('Talep silinsin mi?'))return;try{await deleteDoc(doc(db,'returns',id));}catch(e){toast('Hata','err');}};
-onSnapshot(collection(db,'returns'),s=>{const n=s.docs.length;state.returns=s.docs.map(d=>({id:d.id,...d.data()}));if(rn!==null&&n>rn)toast('Yeni iade talebi geldi','ok');rn=n;if(state.currentTab==='returns')pages.returns();},e=>console.warn('returns:',e));
+setTimeout(() => { onSnapshot(collection(db,'returns'),s=>{const n=s.docs.length;state.returns=s.docs.map(d=>({id:d.id,...d.data()}));if(rn!==null&&n>rn)toast('Yeni iade talebi geldi','ok');rn=n;if(state.currentTab==='returns')pages.returns();},e=>console.warn('returns:',e)); }, 1200);
 
 /* ---- müşteriler (siparişler + sohbet kayıtları) ---- */
 function allCust(){const m={};const add=(k,o)=>{if(!k)return;const c=m[k]=m[k]||{name:'',phone:'',email:'',city:'',addr:'',n:0,sum:0,src:''};['name','phone','email','city','addr'].forEach(f=>{if(!c[f]&&o[f])c[f]=o[f];});return c;};
@@ -2768,8 +2796,8 @@ Admin.inbSet=async(id,s)=>{try{await updateDoc(doc(db,'contacts',id),{status:s})
 Admin.inbDel=async(c,id)=>{if(!confirm('Silinsin mi?'))return;try{await deleteDoc(doc(db,c,id));}catch(e){toast('Hata','err');}};
 Admin.subCsv=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeffE-posta;Tarih\n'+state.subs.map(s=>s.email+';'+fmt(T(s))).join('\n')],{type:'text/csv'}));a.download='aboneler.csv';a.click();};
 let cn=null;
-onSnapshot(collection(db,'contacts'),s=>{const n=s.docs.length;state.contacts=s.docs.map(d=>({id:d.id,...d.data()}));if(cn!==null&&n>cn)toast('Yeni iletişim mesajı geldi','ok');cn=n;if(state.currentTab==='inbox')pages.inbox();},e=>console.warn('contacts:',e));
-onSnapshot(collection(db,'subscribers'),s=>{state.subs=s.docs.map(d=>({id:d.id,...d.data()}));if(state.currentTab==='inbox')pages.inbox();},e=>console.warn('subscribers:',e));
+setTimeout(() => { onSnapshot(collection(db,'contacts'),s=>{const n=s.docs.length;state.contacts=s.docs.map(d=>({id:d.id,...d.data()}));if(cn!==null&&n>cn)toast('Yeni iletişim mesajı geldi','ok');cn=n;if(state.currentTab==='inbox')pages.inbox();},e=>console.warn('contacts:',e)); }, 1200);
+setTimeout(() => { onSnapshot(collection(db,'subscribers'),s=>{state.subs=s.docs.map(d=>({id:d.id,...d.data()}));if(state.currentTab==='inbox')pages.inbox();},e=>console.warn('subscribers:',e)); }, 1200);
 Admin.renderTabs();
 })();
 
