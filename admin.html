@@ -684,7 +684,7 @@ header .act button.logout{color:var(--err)!important}
 .fx-lg{flex:1;min-width:140px;font-size:12.5px}.fx-lg div{display:flex;gap:8px;align-items:center;margin:5px 0}.fx-lg i{width:10px;height:10px;border-radius:3px;flex:none}
 .fx-hours{display:flex;align-items:flex-end;gap:3px;height:90px}.fx-hours i{flex:1;background:var(--ac);border-radius:3px 3px 0 0;transform-origin:bottom;animation:fxGrowY .8s both;min-height:2px}
 /* mobil */
-@media(min-width:851px){#fxsub{margin-top:-8px}}
+@media(min-width:851px){#fxsub{position:static;margin:0 0 14px;padding:0 0 4px;background:transparent}}
 @media(max-width:850px){
  #app .tabs,#app.menu .tabs,#bnav,#mbar{display:none!important}
  #fxnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--s);border-top:1px solid var(--ln);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 24px rgba(30,20,40,.08)}
@@ -768,6 +768,32 @@ td small{white-space:normal}
   .tbl td:nth-child(6){grid-column:2;justify-self:start}
   .tbl td:nth-child(7){grid-column:2 / 4}
   .thumb{width:52px;height:52px}
+}
+/* ---- v6: ürün listesi (kart satırları), PC ve telefon ---- */
+.pl-wrap{padding:0;overflow:hidden}
+.pl-count{padding:12px 16px;font-size:12px;color:var(--mu);border-bottom:1px solid var(--ln)}
+.pl-head,.pl-row{display:grid;grid-template-columns:56px minmax(0,1fr) 140px 96px 70px 230px;gap:12px;align-items:center;padding:12px 16px}
+.pl-head{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mu);background:var(--s2);border-bottom:1px solid var(--ln)}
+.pl-row{border-bottom:1px solid var(--ln)}
+.pl-row:last-child{border-bottom:0}
+.pl-row:hover{background:#fff7f9}
+.pl-img{width:52px;height:52px}
+.pl-img img,.pl-img span{width:52px;height:52px;border-radius:8px;object-fit:cover;display:block;border:1px solid var(--ln)}
+.pl-img span{background:#444}
+.pl-main{min-width:0}
+.pl-main b{display:block;font-size:13.5px;overflow-wrap:anywhere;line-height:1.3}
+.pl-main small{display:block;color:var(--mu);font-size:11.5px;margin-top:2px;overflow-wrap:anywhere}
+.pl-price{font-size:13px;font-weight:600}
+.pl-old{display:block;text-decoration:line-through;color:var(--mu);font-weight:400}
+.pl-stock .inline{width:84px;border-color:var(--ln);background:#fff}
+.pl-pub input{width:18px;height:18px;accent-color:#d94f83}
+.pl-act{flex-wrap:wrap;gap:6px}
+.pl-act .btn.sm{padding:6px 10px;font-size:11.5px}
+@media (max-width: 1100px){
+  .pl-head{display:none}
+  .pl-row{grid-template-columns:52px minmax(0,1fr) auto;grid-template-areas:"img main price" "img stock pub" "act act act";gap:8px 12px}
+  .pl-img{grid-area:img}.pl-main{grid-area:main}.pl-price{grid-area:price;text-align:right}
+  .pl-stock{grid-area:stock}.pl-pub{grid-area:pub;justify-self:end}.pl-act{grid-area:act}
 }
 </style>
 
@@ -1330,6 +1356,9 @@ Admin.renderProds = function() {
   const L = state.products.filter(p => {
     if (f.prodCat && p.cat !== f.prodCat) return false;
     if (f.prodQ && !(p.name+' '+p.brand+' '+(p.barcode||'')).toLowerCase().includes(f.prodQ.toLowerCase())) return false;
+    const sm = f.prodStock || 'in';
+    if (sm === 'in' && !(Number(p.stock) > 0)) return false;
+    if (sm === 'out' && Number(p.stock) > 0) return false;
     return true;
   });
   const prodTime = p => { const v=p.createdAt||p.updatedAt; if(v?.toDate)return v.toDate().getTime(); if(v?.seconds)return v.seconds*1000; const n=new Date(v||0).getTime(); return Number.isFinite(n)?n:0; };
@@ -1338,6 +1367,11 @@ Admin.renderProds = function() {
   $('content').innerHTML = `<h1>Ürünler</h1>
     <div class="toolbar">
       <input class="f" placeholder="Ürün, marka, barkod ara…" value="${esc(f.prodQ)}" oninput="Admin.fProdQ(this.value)">
+      <select class="f" style="max-width:170px" aria-label="Stok durumu" onchange="Admin.fProdStock(this.value)">
+        <option value="in" ${(f.prodStock||'in')==='in'?'selected':''}>Stokta olanlar</option>
+        <option value="out" ${f.prodStock==='out'?'selected':''}>Tükenenler</option>
+        <option value="all" ${f.prodStock==='all'?'selected':''}>Tümü</option>
+      </select>
       <select class="f" style="max-width:180px" onchange="Admin.fProdCat(this.value)">
         <option value="">Tüm kategoriler</option>
         ${cats.map(c => `<option ${c===f.prodCat?'selected':''}>${esc(c)}</option>`).join('')}
@@ -1353,28 +1387,27 @@ Admin.renderProds = function() {
       <button class="btn ai-btn" onclick="Admin.openProductEditor()">✨ Yeni Ürün</button>
       <button class="btn o" onclick="Admin.openBulk()">Toplu İndirim</button>
     </div>
-    <div class="cd tbl">
-      ${L.length ? `<table>
-        <thead><tr><th></th><th>Ürün</th><th>Kategori</th><th>Fiyat</th><th>Stok</th><th>Yayın</th><th>İşlem</th></tr></thead>
-        <tbody>${L.map(p => `<tr>
-          <td>${p.img && p.img[0] ? `<img class="thumb" src="${esc(p.img[0])}" alt="">` : `<div class="no-img" style="background:${esc((p.sh&&p.sh[0]&&(p.sh[0].c||p.sh[0][1]))||'#444')}"></div>`}</td>
-          <td><b>${esc(p.name)}</b><br><small style="color:var(--mu)">${esc(p.brand||'FOBERA')}</small></td>
-          <td>${esc(p.cat)}</td>
-          <td>${+p.price>0?TL(p.price):'<span class="muted">Tekli fiyat yok</span>'}${p.packages?.length?'<br><small style="color:var(--ac)">'+p.packages.map(x=>esc(x.qty)+"'li "+TL(x.price)).join(' · ')+'</small>':''}${p.old&&+p.price>0?`<br><small style="text-decoration:line-through;color:var(--mu)">${TL(p.old)}</small>`:''}${tierBadge(p)}</td>
-          <td><input class="inline" type="number" value="${num(p.stock)}" onchange="Admin.updStock('${esc(p.id)}',this.value)"></td>
-          <td><input type="checkbox" ${p.off?'':'checked'} onchange="Admin.togPublish('${esc(p.id)}',this.checked)"></td>
-          <td><div class="actions">
-            <button class="btn o sm" onclick="Admin.openProductEditor('${esc(p.id)}')">Düzenle</button>
-            <button class="btn o sm" onclick="Admin.copyProd('${esc(p.id)}')">Kopya</button>
-            <button class="btn o sm" style="color:var(--err);border-color:var(--err)" onclick="Admin.delProd('${esc(p.id)}')">Sil</button>
-          </div></td>
-        </tr>`).join('')}</tbody>
-      </table>` : `<div class="empty"><div class="em">📦</div><p>Ürün yok.</p><button class="btn ai-btn" style="margin-top:16px" onclick="Admin.openProductEditor()">✨ İlk Ürünü Ekle</button></div>`}
+    <div class="cd pl-wrap">
+      <div class="pl-count">${L.length} ürün</div>
+      ${L.length ? `<div class="pl-head"><span></span><span>Ürün</span><span>Fiyat</span><span>Stok</span><span>Yayın</span><span>İşlem</span></div>
+      <div class="pl-list">${L.map(p => `<div class="pl-row">
+        <div class="pl-img">${p.img && p.img[0] ? `<img src="${esc(p.img[0])}" alt="">` : `<span style="background:${esc((p.sh&&p.sh[0]&&(p.sh[0].c||p.sh[0][1]))||'#444')}"></span>`}</div>
+        <div class="pl-main"><b>${esc(p.name)}</b><small>${esc(p.brand||'FOBERA')} · ${esc(p.cat||'')}</small></div>
+        <div class="pl-price">${+p.price>0?TL(p.price):'<span class="muted">Fiyat yok</span>'}${p.old&&+p.price>0?`<small class="pl-old">${TL(p.old)}</small>`:''}</div>
+        <div class="pl-stock"><input class="inline" type="number" value="${num(p.stock)}" onchange="Admin.updStock('${esc(p.id)}',this.value)"></div>
+        <label class="pl-pub"><input type="checkbox" ${p.off?'':'checked'} onchange="Admin.togPublish('${esc(p.id)}',this.checked)"></label>
+        <div class="actions pl-act">
+          <button class="btn o sm" onclick="Admin.openProductEditor('${esc(p.id)}')">Düzenle</button>
+          <button class="btn o sm" onclick="Admin.copyProd('${esc(p.id)}')">Kopya</button>
+          <button class="btn o sm" style="color:var(--err);border-color:var(--err)" onclick="Admin.delProd('${esc(p.id)}')">Sil</button>
+        </div>
+      </div>`).join('')}</div>` : `<div class="empty"><div class="em">📦</div><p>${(state.products.length && (f.prodStock||'in')==='in') ? 'Stokta ürün yok. "Tümü" seçerek tüm ürünleri görebilirsiniz.' : 'Ürün yok.'}</p><button class="btn ai-btn" style="margin-top:16px" onclick="Admin.openProductEditor()">✨ İlk Ürünü Ekle</button></div>`}
     </div>`;
 };
 
 Admin.fProdQ = deb(v => { state.filters.prodQ = v; Admin.renderProds(); }, 200);
 Admin.fProdCat = function(v) { state.filters.prodCat = v; Admin.renderProds(); };
+Admin.fProdStock = function(v) { state.filters.prodStock = v || 'in'; Admin.renderProds(); };
 Admin.fProdSort = function(v) { state.filters.prodSort = v || 'new'; Admin.renderProds(); };
 
 Admin.updStock = async function(id, val) {
