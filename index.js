@@ -31,6 +31,16 @@ const MERCHANT_SALT = defineSecret('PAYTR_MERCHANT_SALT');
 const SITE_URL = process.env.SITE_URL || 'https://foberakozmetik.com.tr';
 const TEST_MODE = process.env.PAYTR_TEST === '1' ? 1 : 0;
 
+// Beklenmeyen hatalar istemciye "internal" olarak düşmesin: gerçek nedeni (yetki, veritabanı vb.) döndür.
+const safe = (fn) => async (req) => {
+  try { return await fn(req); }
+  catch (e) {
+    if (e instanceof HttpsError) throw e;
+    console.error('Callable hatası:', e);
+    throw new HttpsError('failed-precondition', 'Sunucu hatası: ' + String(e?.message || e).slice(0, 300));
+  }
+};
+
 const GATEWAY_DOC = () => db.collection('gateway').doc('paytr');
 const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
 
@@ -157,7 +167,7 @@ async function createPayTRCheckout({ orderNo, orderDocId, total, customer, ip })
 // ---------- createOrder (mağaza bu fonksiyonu çağırır) ----------
 exports.createOrder = onCall(
   { region: REGION, secrets: [MERCHANT_ID, MERCHANT_KEY, MERCHANT_SALT], cors: true },
-  async (req) => {
+  safe(async (req) => {
     const d = req.data || {};
     const settings = await getSettings();
     if (settings.closed) fail(settings.closedMsg || 'Mağaza geçici olarak sipariş almıyor.');
@@ -253,7 +263,7 @@ exports.createOrder = onCall(
       }
     }
     return { orderNo, checkoutUrl, paymentError: false };
-  }
+  })
 );
 
 
@@ -287,7 +297,7 @@ exports.paytrCallback = onRequest(
 
 // ---------- Yönetici: PayTR bağlantısını admin panelinden kaydet ----------
 // Anahtarlar istemciye (tarayıcıya) hiçbir zaman geri gönderilmez.
-exports.savePayTRSettings = onCall({ region: REGION, cors: true }, async (req) => {
+exports.savePayTRSettings = onCall({ region: REGION, cors: true }, safe(async (req) => {
   assertAdmin(req);
   const d = req.data || {};
   const mid = str(d.merchant_id, 20).replace(/\D/g, '');
@@ -302,9 +312,9 @@ exports.savePayTRSettings = onCall({ region: REGION, cors: true }, async (req) =
     updatedAt: FieldValue.serverTimestamp(), updatedBy: req.auth.token.email,
   }, { merge: true });
   return { ok: true, merchant_id: mid, testMode: d.testMode === true };
-});
+}));
 
-exports.getPayTRStatus = onCall({ region: REGION, cors: true }, async (req) => {
+exports.getPayTRStatus = onCall({ region: REGION, cors: true }, safe(async (req) => {
   assertAdmin(req);
   const d = (await GATEWAY_DOC().get()).data() || {};
   const configured = !!(d.merchant_id && d.merchant_key && d.merchant_salt);
@@ -316,4 +326,4 @@ exports.getPayTRStatus = onCall({ region: REGION, cors: true }, async (req) => {
     hasSalt: !!d.merchant_salt,
     updatedAt: d.updatedAt?.toDate ? d.updatedAt.toDate().toISOString() : null,
   };
-});
+}));
