@@ -1,0 +1,21 @@
+rules_version = '2';
+
+// Ürün görselleri: herkes okuyabilir (mağaza ve Google), yalnızca e-posta/şifre ile
+// giriş yapmış yönetici yazabilir. Anonim (misafir) ve diğer kullanıcılar yazamaz.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /products/{allPaths=**} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'password'
+        && request.resource.size < 3 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+    match /{allPaths=**} {
+      allow read: if false;
+      allow write: if false;
+    }
+  }
+}

@@ -1073,6 +1073,22 @@ button.x,button.qx,button.lb-x,button.ch-x{font-size:23px}
 .fo-contact h4{margin:0 0 8px;font-size:12px;letter-spacing:.14em;color:#26222a}
 .fo-contact p{margin:0 0 6px}.fo-contact a{color:#d6336c;text-decoration:none;word-break:break-all}
 </style>
+<style id="ft-pro">
+#ft .bf-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 36px}
+#ft .bf-col{min-width:0}
+#ft .bf-col p,#ft .bf-col a{overflow-wrap:anywhere;word-break:break-word}
+#ft .bf-firm{font-weight:600;color:#fff}
+@media (max-width:760px){#ft .bf-grid{grid-template-columns:1fr;gap:28px}}
+</style>
+<style id="ft-final">
+.fx-ft .fg{grid-template-columns:repeat(4,minmax(0,1fr));gap:30px 34px;align-items:start}
+.fx-ft .fg>div{min-width:0}
+.fx-ft .fg a,.fx-ft .fg p{overflow-wrap:anywhere;word-break:break-word}
+.fx-ft .fx-yetkili{font-weight:700;color:#fff}
+.fx-ft .fx-h2{margin-top:20px}
+@media (max-width:1000px){.fx-ft .fg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.fx-ft .fg{grid-template-columns:1fr;gap:26px}}
+</style>
 </head>
 <body>
 <noscript><h1>FOBERA Kozmetik</h1><p>Makyaj, cilt bakımı ve parfüm ürünleri. Alışveriş için lütfen JavaScript'i etkinleştirin.</p></noscript>
@@ -1197,7 +1213,7 @@ function cats() { return Array.isArray(SETTINGS.cats) && SETTINGS.cats.length ? 
 function carriers() { return Array.isArray(SETTINGS.carriers) && SETTINGS.carriers.length ? SETTINGS.carriers : DEFAULT_CARRIERS; }
 function freeLimit() { return num(SETTINGS.free, 1500); }
 function shipFee() { return num(SETTINGS.ship, 140); }
-function enabledPaymentLabels() { const p=SETTINGS.payment||{}; const a=[]; if(p.bankEnabled!==false)a.push('Havale / EFT'); if(p.cardEnabled===true&&/^https:\/\//i.test(String(p.cardEndpoint||'')))a.push('Kart ile Ödeme'); return a; }
+function enabledPaymentLabels() { const p=SETTINGS.payment||{}; const a=[]; if(p.bankEnabled!==false)a.push('Havale / EFT'); if(p.cardEnabled===true)a.push('Kart ile Ödeme'); return a; }
 function cutoff() {
   if (!SETTINGS.cutoff) return '';
   const [h,m] = String(SETTINGS.cutoff).split(':').map(Number);
@@ -2002,9 +2018,9 @@ function __legacyFooter() {
     </div>
     <div><h4>Kategoriler</h4>${categories.map(c => `<a href="#" onclick="event.preventDefault();UI.setCat('${esc(c)}')">${esc(c)}</a>`).join('')}</div>
     <div><h4>Markalar</h4><a href="#" onclick="event.preventDefault();UI.home()">FOBERA</a><h4 style="margin-top:18px">Adres & İletişim</h4>
-      ${SETTINGS.adres?`<p>${esc(SETTINGS.adres)}</p>`:''}
+      <p>${esc(SETTINGS.adres||'Zeynelabidin Mah. Selman İpak Sk. Yaltek İş Merkezi Kat 2 No 242 · Nusaybin / Mardin')}</p><p class="bf-firm">${esc(SETTINGS.yetkili||'Mehmet Şirin Kılıç')}</p>
       ${SETTINGS.tel?`<a href="tel:${esc(String(SETTINGS.tel).replace(/\s/g,''))}">${esc(SETTINGS.tel)}</a>`:''}
-      ${SETTINGS.mail?`<a href="mailto:${esc(SETTINGS.mail)}">${esc(SETTINGS.mail)}</a>`:''}
+      <a href="mailto:${esc(SETTINGS.mail||'Fobera_kozmetik@hotmail.com')}">${esc(SETTINGS.mail||'Fobera_kozmetik@hotmail.com')}</a>
       <a href="https://instagram.com/fobera_kozmetik" target="_blank" rel="noopener">Instagram: @fobera_kozmetik</a>
     </div>
   </div><div class="fb"><span>© ${new Date().getFullYear()} FOBERA. Tüm hakları saklıdır.</span><span>Güzellik ve bakımın zarif hali.</span></div>`;
@@ -2432,7 +2448,7 @@ const legalRows=()=>{const S=SETTINGS;return[['Ticari unvan',S.unvan||S.firma||'
 const legalTable=()=>`<table class="fx-info">${legalRows().map(([a,b])=>`<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('')}</table>`;
 const ctLine=()=>[SETTINGS.mail,SETTINGS.tel].filter(Boolean).map(esc).join(' · ')||'Sitemizdeki iletişim sayfası';
 const plink=(k,t)=>`<a href="${R[k]}" onclick="event.preventDefault();UI.openPage('${k}')">${t}</a>`;
-const payLogos=()=>`<div class="pl-row" aria-label="Kabul edilen ödeme yöntemleri"><svg class="pl" width="47" height="30" viewBox="0 0 60 38" role="img" aria-label="Visa"><title>Visa</title><rect width="60" height="38" rx="5" fill="#fff"/><text x="30" y="27" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="900" font-style="italic" fill="#1A1F71" letter-spacing="-.5">VISA</text></svg><svg class="pl" width="47" height="30" viewBox="0 0 60 38" role="img" aria-label="Mastercard"><title>Mastercard</title><rect width="60" height="38" rx="5" fill="#fff"/><clipPath id="fbmc"><circle cx="24" cy="19" r="11"/></clipPath><circle cx="24" cy="19" r="11" fill="#EB001B"/><circle cx="36" cy="19" r="11" fill="#F79E1B"/><circle cx="36" cy="19" r="11" fill="#FF5F00" clip-path="url(#fbmc)"/></svg><span class="pl-iz"><img class="pl" height="30" src="/iyzico-ile-ode.png" alt="iyzico ile Öde" loading="lazy" onerror="this.parentNode.classList.add('nf');this.remove()"><svg class="pl" width="98" height="30" viewBox="0 0 124 38" role="img" aria-label="iyzico ile Öde"><title>iyzico ile Öde</title><rect width="124" height="38" rx="5" fill="#fff"/><text x="10" y="25" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="800" fill="#1E64FF">iyzico</text><text x="70" y="24" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="700" fill="#555">ile Öde</text></svg></span></div>`;
+const payLogos=()=>`<div class="pl-row" aria-label="Kabul edilen ödeme yöntemleri"><svg class="pl" width="47" height="30" viewBox="0 0 60 38" role="img" aria-label="Visa"><title>Visa</title><rect width="60" height="38" rx="5" fill="#fff"/><text x="30" y="27" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="900" font-style="italic" fill="#1A1F71" letter-spacing="-.5">VISA</text></svg><svg class="pl" width="47" height="30" viewBox="0 0 60 38" role="img" aria-label="Mastercard"><title>Mastercard</title><rect width="60" height="38" rx="5" fill="#fff"/><clipPath id="fbmc"><circle cx="24" cy="19" r="11"/></clipPath><circle cx="24" cy="19" r="11" fill="#EB001B"/><circle cx="36" cy="19" r="11" fill="#F79E1B"/><circle cx="36" cy="19" r="11" fill="#FF5F00" clip-path="url(#fbmc)"/></svg><span class="pl-iz"><svg class="pl" width="110" height="30" viewBox="0 0 140 38" role="img" aria-label="PayTR ile Güvenli Ödeme"><title>PayTR ile Güvenli Ödeme</title><rect width="140" height="38" rx="5" fill="#fff"/><text x="10" y="25" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="800" fill="#00A3E0">PayTR</text><text x="78" y="24" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="700" fill="#555">Güvenli Ödeme</text></svg></span></div>`;
 window.__payLogos=payLogos;
 
 const wn=()=>String(SETTINGS.whatsapp||'905427998545').replace(/\D/g,'').replace(/^0/,'90');
@@ -2486,7 +2502,7 @@ gizlilik:()=>`<div class="fx-hero"><small>YASAL</small><h1>Gizlilik Sözleşmesi
 <h3>1. Satıcı bilgileri</h3>${legalTable()}
 <h3>2. Topladığımız bilgiler</h3><ul><li>Kimlik ve iletişim bilgileri: ad soyad, telefon, e-posta, teslimat ve fatura adresi</li><li>Sipariş bilgileri: satın alınan ürünler, tutar, ödeme yöntemi, sipariş ve kargo durumu</li><li>Destek kayıtları: iletişim formu, canlı destek ve iade talebi mesajları</li><li>Teknik bilgiler: tarayıcı türü, cihaz ve IP adresi gibi güvenlik ve performans amaçlı kayıtlar</li><li>Tarayıcı depolaması: sepet, favoriler ve tercihler (ayrıntılar için ${plink('cerez','Çerez Politikası')})</li></ul>
 <h3>3. Bilgilerin kullanım amacı</h3><ul><li>Siparişin alınması, hazırlanması, teslim edilmesi ve faturalandırılması</li><li>Ödemenin alınması, iade ve cayma süreçlerinin yürütülmesi</li><li>Müşteri desteği sağlanması ve taleplerinize yanıt verilmesi</li><li>Yasal yükümlülüklerin yerine getirilmesi, dolandırıcılığın önlenmesi ve site güvenliğinin sağlanması</li><li>İzniniz varsa kampanya ve bülten iletilerinin gönderilmesi (dilediğiniz zaman abonelikten çıkabilirsiniz)</li></ul>
-<h3>4. Ödeme güvenliği</h3><p>Kredi/banka kartı bilgileriniz Satıcı tarafından görülmez ve sunucularımızda saklanmaz. Kart ödemeleri, lisanslı ödeme kuruluşu iyzico'nun güvenli ödeme altyapısı üzerinden, şifreli (SSL/TLS) bağlantıyla alınır. Havale/EFT ödemelerinde yalnızca ödeme bildirimi için gerekli bilgiler tutulur.</p>
+<h3>4. Ödeme güvenliği</h3><p>Kredi/banka kartı bilgileriniz Satıcı tarafından görülmez ve sunucularımızda saklanmaz. Kart ödemeleri, lisanslı ödeme kuruluşu PayTR'ın güvenli ödeme altyapısı üzerinden, şifreli (SSL/TLS) bağlantıyla alınır. Havale/EFT ödemelerinde yalnızca ödeme bildirimi için gerekli bilgiler tutulur.</p>
 <h3>5. Bilgilerin paylaşılması</h3><p>Kişisel verileriniz satılmaz ve kiralanmaz. Yalnızca hizmetin gereği olarak ve gerekli ölçüde şu taraflarla paylaşılır:</p><ul><li>Kargo ve kurye firmaları (teslimat için)</li><li>Ödeme kuruluşu ve bankalar (ödemenin alınması ve iadesi için)</li><li>Muhasebe ve e-fatura hizmet sağlayıcıları</li><li>Kanunen yetkili kamu kurum ve kuruluşları</li></ul>
 <h3>6. Saklama süresi</h3><p>Verileriniz, işleme amacı için gerekli süre ve ilgili mevzuatta öngörülen saklama süreleri boyunca tutulur; süre sonunda silinir, yok edilir veya anonim hale getirilir.</p>
 <h3>7. Güvenlik tedbirleri</h3><p>Verilerinizi yetkisiz erişim, kayıp ve kötüye kullanıma karşı korumak için makul teknik ve idari tedbirler uygulanır. Site, HTTPS (SSL) ile şifreli olarak sunulur. Ancak internet üzerinden yapılan hiçbir iletimin tamamen risksiz olduğu garanti edilemez.</p>
@@ -2543,16 +2559,22 @@ UI.subscribe=async function(e){e.preventDefault();const i=e.target.elements.emai
 
 /* ---------- alt sayfa (footer) ---------- */
 window.__legacyFooter2=function(){
-  if(!g('ft'))return;const cl=['Çok Satanlar','Kampanyalar','Yeniler',...cats()].slice(0,9),w=wn();
-  const pl=(k,t)=>`<a href="${R[k]}" onclick="event.preventDefault();UI.openPage('${k}')">${t}</a>`;
+  if(!g('ft'))return;
+  const w=wn();
+  const adres=SETTINGS.adres||'Zeynelabidin Mah. Selman İpak Sk. Yaltek İş Merkezi Kat 2 No 242 · Nusaybin / Mardin';
+  const yetkili=SETTINGS.yetkili||'Mehmet Şirin Kılıç';
+  const mail=SETTINGS.mail||'Fobera_kozmetik@hotmail.com';
+  const tel=String(SETTINGS.tel||'').replace(/\s/g,'');
+  const pg=(k,t)=>`<a href="#" onclick="event.preventDefault();UI.openPage('${k}')">${t}</a>`;
+  const pays=(enabledPaymentLabels()||[]).map(x=>`<span>${esc(x)}</span>`).join('');
   g('ft').innerHTML=`<div class="fx-news"><div><b>Kampanyalardan ilk siz haberdar olun</b><span>Yeni ürünler ve fırsatlar e-postanıza gelsin.</span></div><form onsubmit="UI.subscribe(event)"><input name="email" type="email" placeholder="E-posta adresiniz" required aria-label="E-posta"><button>Abone ol</button></form></div>
   <div class="fx-trust"><div><i>🚚</i><span><b>Hızlı kargo</b>${TL(freeLimit())} üzeri ücretsiz</span></div><div><i>↩️</i><span><b>Kolay iade</b>14 gün cayma hakkı</span></div><div><i>🔒</i><span><b>Güvenli ödeme</b>Verileriniz korunur</span></div><div><i>💬</i><span><b>Canlı destek</b>${esc(hours())}</span></div></div>
   <div class="fx-ft"><div class="fg">
-  <div><div class="fx-brand">${LG}<b>FOBERA</b></div><p>${esc(SETTINGS.about||'Makyaj, cilt bakımı ve parfümde güvenle alışveriş. Orijinal ürün, hızlı kargo, kolay iade.')}</p><div class="fx-soc"><a href="https://instagram.com/${esc(ig())}" target="_blank" rel="noopener" aria-label="Instagram">📷</a>${w?`<a href="https://wa.me/${w}" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>`:''}${SETTINGS.mail?`<a href="mailto:${esc(SETTINGS.mail)}" aria-label="E-posta">✉️</a>`:''}</div></div>
-  <div><h4>KATEGORİLER</h4>${cl.map(c=>`<a href="#" onclick="event.preventDefault();UI.setCat(${jq(c)})">${esc(c)}</a>`).join('')}</div>
-  <div><h4>MÜŞTERİ HİZMETLERİ</h4><a href="/siparis-takip">Sipariş takibi</a><a href="${R.iadeformu}" onclick="event.preventDefault();UI.openReturn()">İade talebi oluştur</a><a href="#" onclick="event.preventDefault();UI.openChat()">Canlı destek</a>${pl('sss','Sık sorulan sorular')}${w?`<a href="https://wa.me/${w}" target="_blank" rel="noopener">WhatsApp hattı</a>`:''}</div>
-  <div><h4>İLETİŞİM</h4>${SETTINGS.adres?`<p>${esc(SETTINGS.adres)}</p>`:''}${SETTINGS.tel?`<a href="tel:${esc(String(SETTINGS.tel).replace(/\s/g,''))}">${esc(SETTINGS.tel)}</a>`:''}${SETTINGS.mail?`<a href="mailto:${esc(SETTINGS.mail)}">${esc(SETTINGS.mail)}</a>`:''}<p>${esc(hours())}</p><h4 style="margin-top:14px">ÖDEME</h4><div class="fx-pay"><span>🔒 Güvenli</span>${(enabledPaymentLabels()||[]).map(x=>`<span>${esc(x)}</span>`).join('')}</div></div>
-  </div><div class="fx-legal">${FO_PGS().map(([k,t])=>`<button onclick="UI.openPage('${k}')">${t}<span>›</span></button>`).join('')}</div></div>
+    <div><div class="fx-brand">${LG}<b>FOBERA</b></div><p>${esc(SETTINGS.about||'Makyaj, cilt bakımı ve parfümde güvenle alışveriş. Orijinal ürün, hızlı kargo, kolay iade.')}</p><div class="fx-soc"><a href="https://instagram.com/${esc(ig())}" target="_blank" rel="noopener" aria-label="Instagram">📷</a>${w?`<a href="https://wa.me/${w}" target="_blank" rel="noopener" aria-label="WhatsApp">💬</a>`:''}<a href="mailto:${esc(mail)}" aria-label="E-posta">✉️</a></div></div>
+    <div><h4>MÜŞTERİ HİZMETLERİ</h4><a href="/siparis-takip">Sipariş takibi</a><a href="#" onclick="event.preventDefault();UI.openReturn()">İade talebi oluştur</a><a href="#" onclick="event.preventDefault();UI.openChat()">Canlı destek</a>${pg('sss','Sık sorulan sorular')}${w?`<a href="https://wa.me/${w}" target="_blank" rel="noopener">WhatsApp hattı</a>`:''}</div>
+    <div><h4>KURUMSAL</h4>${pg('hakkimizda','Hakkımızda')}${pg('iade','Teslimat ve iade şartları')}${pg('gizlilik','Gizlilik sözleşmesi')}${pg('mesafeli','Mesafeli satış sözleşmesi')}${pg('kvkk','KVKK')}${pg('cerez','Çerez politikası')}</div>
+    <div><h4>İLETİŞİM</h4><p class="fx-addr">${esc(adres)}</p><p class="fx-yetkili">${esc(yetkili)}</p>${tel?`<a href="tel:${esc(tel)}">${esc(SETTINGS.tel)}</a>`:''}<a href="mailto:${esc(mail)}">${esc(mail)}</a><p>${esc(hours())}</p><h4 class="fx-h2">ÖDEME SEÇENEKLERİ</h4><div class="fx-pay"><span>🔒 Güvenli</span>${pays}</div></div>
+  </div></div>
   <div class="fb"><span>© ${new Date().getFullYear()} ${esc(SETTINGS.firma||'FOBERA Kozmetik')}. Tüm hakları saklıdır.</span><span>Güzellik ve bakımın zarif hali.</span></div>`;
 };
 renderFooter();
@@ -2643,8 +2665,6 @@ function paintMenu(){
           <a href="#" onclick="event.preventDefault();UI.openChat()">Canlı destek</a>
           <button onclick="UI.openPage('sss')">Sık sorulan sorular</button>
           ${w?`<a href="https://wa.me/${w}" target="_blank" rel="noopener">WhatsApp hattı</a>`:''}</div>
-        <div class="bf-col"><h4>Kategoriler</h4>
-          ${cats().map(c=>`<a href="#" onclick="event.preventDefault();UI.setCat(${jq(c)})">${esc(c)}</a>`).join('')}</div>
         <div class="bf-col"><h4>İletişim</h4>
           ${SETTINGS.adres?`<p>${esc(SETTINGS.adres)}</p>`:''}
           ${SETTINGS.tel?`<a href="tel:${esc(String(SETTINGS.tel).replace(/\s/g,''))}">${esc(SETTINGS.tel)}</a>`:''}
@@ -2713,7 +2733,7 @@ UI.drawCategoryTiles=function(){const h=$('categoryTiles');if(!h)return;const li
   h.innerHTML=`<button class="category-tile" onclick="UI.setCat('')"><span class="ci-ring">${ico('star')}</span><b>Tüm Ürünler</b><small>${visible().length}</small></button>`+list.map(c=>`<button class="category-tile" onclick="UI.setCat(${jq(c)})"><span class="ci-ring">${ico(c)}</span><b>${esc(c)}</b><small>${visible().filter(p=>p.cat===c).length}</small></button>`).join('');};
 UI.drawCategoryTiles();
 const dc8=UI.drawCart;UI.drawCart=function(){dc8.call(this);const s=cartSubtotal();document.querySelectorAll('[onclick*="startCheckout"]').forEach(b=>{b.disabled=cart.length>0&&s<minOrder();b.style.opacity=b.disabled?'.5':''})};
-const rf8=renderFooter;renderFooter=function(){rf8();const f=$('ft');if(!f)return;f.querySelectorAll('.fo-contact').forEach(n=>n.remove());f.insertAdjacentHTML('beforeend',`<div class="fo-contact"><h4>İLETİŞİM</h4><p><b>FOBERA Kozmetik</b><br>Mehmet Şirin Kılıç</p><p>Zeynelabidin Mah. Selman İpak Sk. Yaltek İş Merkezi<br>Kat 2 No 242 · Nusaybin / Mardin</p><p><a href="mailto:Fobera_kozmetik@hotmail.com">Fobera_kozmetik@hotmail.com</a></p></div>`);const t=String(SETTINGS.tel||'').replace(/\s/g,'');f.insertAdjacentHTML('beforeend',`<div class="ftc"><a href="#" onclick="event.preventDefault();UI.account('up')">Üye ol</a><a href="#" onclick="event.preventDefault();UI.account('in')">Giriş yap</a></div>`)};
+const rf8=renderFooter;renderFooter=function(){rf8();const f=$('ft');if(!f)return;const t=String(SETTINGS.tel||'').replace(/\s/g,'');f.insertAdjacentHTML('beforeend',`<div class="ftc"><a href="#" onclick="event.preventDefault();UI.account('up')">Üye ol</a><a href="#" onclick="event.preventDefault();UI.account('in')">Giriş yap</a></div>`)};
 const al8=applyLook;applyLook=function(){al8();const t=$('topbar');if(t&&!SETTINGS.topText)t.textContent=`Minimum sipariş ${TL(minOrder())} · Sabit kargo ${TL(shipFee())}`;};
 /* üyelik */
 const realUser=()=>auth.currentUser&&!auth.currentUser.isAnonymous?auth.currentUser:null;

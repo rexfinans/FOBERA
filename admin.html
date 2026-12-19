@@ -909,9 +909,10 @@ html,body{max-width:100%;overflow-x:hidden}
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import {
-  getFirestore, collection, doc, onSnapshot, addDoc, updateDoc,
+  getFirestore, collection, doc, onSnapshot, addDoc as _addDoc, updateDoc as _updateDoc,
   deleteDoc, getDoc, setDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { getStorage, ref as sRef, uploadString, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBuzB8PaY5dWiLLprsu1e_vksffyn2HBns",
@@ -925,6 +926,30 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
+const storage = getStorage(app);
+
+/* ---- Ürün görselleri: base64 yerine Firebase Storage URL'si (Firestore 1 MB sınırı + SEO) ---- */
+const isDataUrl = v => typeof v === 'string' && v.startsWith('data:');
+async function upImg(dataUrl, path) {
+  const r = sRef(storage, path);
+  const type = (dataUrl.match(/^data:([^;]+)/) || [])[1] || 'image/webp';
+  await uploadString(r, dataUrl, 'data_url', { contentType: type, cacheControl: 'public,max-age=31536000' });
+  return getDownloadURL(r);
+}
+async function imgsToUrls(obj, pid) {
+  if (!Array.isArray(obj?.img) || !obj.img.some(isDataUrl)) return obj;
+  const out = []; let i = 0;
+  for (const s of obj.img) out.push(isDataUrl(s) ? await upImg(s, `products/${pid}/${Date.now()}-${i++}.webp`) : s);
+  return { ...obj, img: out };
+}
+const addDoc = async (ref, data) => {
+  if (ref.path === 'products') data = await imgsToUrls(data, 'new-' + Math.random().toString(36).slice(2, 9));
+  return _addDoc(ref, data);
+};
+const updateDoc = async (ref, data) => {
+  if (String(ref.path || '').startsWith('products/')) data = await imgsToUrls(data, ref.id);
+  return _updateDoc(ref, data);
+};
 
 const PIN_KEY = 'fobera_admin_pin';
 const SESSION_KEY = 'fobera_admin_session';
@@ -1386,6 +1411,7 @@ Admin.renderProds = function() {
       </select>
       <button class="btn ai-btn" onclick="Admin.openProductEditor()">✨ Yeni Ürün</button>
       <button class="btn o" onclick="Admin.openBulk()">Toplu İndirim</button>
+      <button class="btn o" onclick="Admin.migrateImages()">Görselleri Storage'a taşı</button>
     </div>
     <div class="cd pl-wrap">
       <div class="pl-count">${L.length} ürün</div>
@@ -2336,7 +2362,7 @@ Admin.renderPayments = function() {
     <div class="cd"><h3>Sipariş E-posta Bildirimi</h3>${fld('Sipariş bildirimlerinin gönderileceği e-posta','pay_notifyEmail',state.settings.notifyEmail || state.settings.mail,'magaza@ornek.com')}<p class="admin-note">Cloud Functions kurulduğunda yeni sipariş ve durum değişiklikleri otomatik e-posta olarak gönderilir. SMTP kullanıcı adı/şifresi bu panele yazılmaz; Firebase Functions Secret olarak ayarlanır.</p></div>
     <div class="cd"><h3>Güvenli Kart Ödeme Entegrasyonu</h3>
       ${fld('Sunucu taraflı ödeme oturumu endpoint (HTTPS)','pay_cardEndpoint',p.cardEndpoint,'https://api.siteadresiniz.com/payments/session')}
-      <p class="admin-note">Bu adres, sunucuda iyzico / PayTR gibi sağlayıcıyla güvenli oturum oluşturmalı ve JSON içinde <b>checkoutUrl</b> döndürmelidir. API gizli anahtarları bu HTML dosyasına veya tarayıcıya yazılmamalıdır. Bu endpoint olmadan kart seçeneği mağazada kapalı kalır.</p>
+      <p class="admin-note">Bu adres, sunucuda PayTR / PayTR gibi sağlayıcıyla güvenli oturum oluşturmalı ve JSON içinde <b>checkoutUrl</b> döndürmelidir. API gizli anahtarları bu HTML dosyasına veya tarayıcıya yazılmamalıdır. Bu endpoint olmadan kart seçeneği mağazada kapalı kalır.</p>
     </div>
     <button class="btn" onclick="Admin.savePayments()">Ödeme Ayarlarını Kaydet</button>`;
 };
@@ -2746,7 +2772,7 @@ Admin.catSave=async()=>{const L=cl.filter(c=>c.name.trim());try{for(const c of L
 /* ---- sayfalar & SEO ---- */
 const PG=[['hakkimizda','Hakkımızda'],['iletisim','İletişim'],['sss','Sık sorulan sorular'],['iade','Teslimat ve iade şartları'],['gizlilik','Gizlilik sözleşmesi'],['mesafeli','Mesafeli satış sözleşmesi'],['kvkk','KVKK'],['cerez','Çerez politikası']];
 const legalCheck=s=>{const it=[['Ticari unvan',s.unvan||s.firma],['Adres',s.adres],['Telefon',s.tel],['E-posta',s.mail],['Vergi dairesi',s.vergiDairesi],['Vergi numarası',s.vergiNo]],miss=it.filter(x=>!x[1]).map(x=>x[0]);
-  return `<div class="cd"><h3>💳 Sanal POS (iyzico) başvuru kontrolü</h3><p class="muted">iyzico site incelemesinde bunlara bakar. Sitede hazır olanlar:</p><ul style="margin:8px 0 12px 18px;line-height:1.75"><li>✅ Hakkımızda sayfası</li><li>✅ Teslimat ve iade şartları</li><li>✅ Gizlilik sözleşmesi</li><li>✅ Mesafeli satış sözleşmesi (ödeme sayfasında onay kutusundan bağlantılı)</li><li>✅ Visa / Mastercard / iyzico ile Öde logoları (alt bilgi, ödeme ve sipariş takip sayfası)</li><li>🔒 SSL: sitenizin alan adı HTTPS ile yayında olmalı (Firebase Hosting'de otomatik gelir)</li></ul>${miss.length?`<div class="admin-note" style="margin:0">⚠ Eksik firma bilgisi: <b>${miss.join(', ')}</b>. Aşağıdaki "Ticari bilgiler" ve Genel ayarlar sayfasından doldurun; yasal sayfalarda otomatik görünür.</div>`:'<div class="admin-note" style="margin:0">✅ Firma bilgileri tamam.</div>'}</div>`;};
+  return `<div class="cd"><h3>💳 Sanal POS (PayTR) başvuru kontrolü</h3><p class="muted">PayTR site incelemesinde bunlara bakar. Sitede hazır olanlar:</p><ul style="margin:8px 0 12px 18px;line-height:1.75"><li>✅ Hakkımızda sayfası</li><li>✅ Teslimat ve iade şartları</li><li>✅ Gizlilik sözleşmesi</li><li>✅ Mesafeli satış sözleşmesi (ödeme sayfasında onay kutusundan bağlantılı)</li><li>✅ Visa / Mastercard / PayTR ile Öde logoları (alt bilgi, ödeme ve sipariş takip sayfası)</li><li>🔒 SSL: sitenizin alan adı HTTPS ile yayında olmalı (Firebase Hosting'de otomatik gelir)</li></ul>${miss.length?`<div class="admin-note" style="margin:0">⚠ Eksik firma bilgisi: <b>${miss.join(', ')}</b>. Aşağıdaki "Ticari bilgiler" ve Genel ayarlar sayfasından doldurun; yasal sayfalarda otomatik görünür.</div>`:'<div class="admin-note" style="margin:0">✅ Firma bilgileri tamam.</div>'}</div>`;};
 pages.pages=function(){const s=state.settings,f=(l,id,v,ph='')=>`<label>${l}</label><input class="f" id="${id}" value="${esc(v??'')}" placeholder="${esc(ph)}">`;
   g('content').innerHTML=`<h1>Sayfalar & SEO</h1>${legalCheck(s)}<div class="cd"><h3>Google SEO</h3>${f('Site başlığı (60 karakter)','sp_t',s.seoTitle,'FOBERA Kozmetik | Makyaj ve Cilt Bakımı')}<label>Açıklama (155 karakter)</label><textarea class="f" id="sp_d" rows="2" maxlength="200">${esc(s.seoDesc||'')}</textarea>${f('Anahtar kelimeler','sp_k',s.seoKeywords,'kozmetik, ruj, cilt bakımı')}${f('Site adresi','sp_u',s.siteUrl,'https://siteniz.com')}${f('Paylaşım görseli (https://…)','sp_i',s.ogImage)}</div>
   <div class="cd"><h3>Ticari bilgiler (yasal sayfalarda görünür)</h3><p class="muted">Hakkımızda, Gizlilik ve Mesafeli Satış Sözleşmesi sayfalarında satıcı bilgisi olarak gösterilir. Adres, telefon ve e-posta için Genel ayarlar sayfasını kullanın.</p>${f('Ticari unvan','sp_unvan',s.unvan,'Örn: Fobera Kozmetik Ltd. Şti. / Ad Soyad (şahıs)')}${f('Vergi dairesi','sp_vd',s.vergiDairesi)}${f('Vergi numarası','sp_vn',s.vergiNo)}${f('Mersis numarası (varsa)','sp_ms',s.mersis)}</div>
@@ -3461,6 +3487,24 @@ addEventListener('popstate',e=>{
 });
 Admin.renderTabs();Admin.render();hh();
 })();
+
+/* Mevcut base64 görselleri Storage'a taşır (bir kerelik) */
+Admin.migrateImages = async function () {
+  const todo = state.products.filter(p => (p.img || []).some(isDataUrl));
+  if (!todo.length) return toast('Taşınacak görsel yok. Hepsi zaten Storage\'da.', 'ok');
+  if (!confirm(todo.length + ' üründeki görseller Storage\'a taşınacak. Devam edilsin mi?')) return;
+  let done = 0;
+  for (const p of todo) {
+    try {
+      const img = [];
+      let i = 0;
+      for (const s of p.img) img.push(isDataUrl(s) ? await upImg(s, `products/${p.id}/${Date.now()}-${i++}.webp`) : s);
+      await _updateDoc(doc(db, 'products', p.id), { img });
+      done++;
+    } catch (e) { console.error(p.id, e); }
+  }
+  toast(done + '/' + todo.length + ' ürün görseli taşındı', done === todo.length ? 'ok' : 'err');
+};
 </script>
 </body>
 </html>

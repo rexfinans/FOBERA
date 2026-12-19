@@ -1,0 +1,264 @@
+/**
+ * FOBERA — Sunucu tarafı (Firebase Functions v2, Node 20, europe-west1)
+ * ------------------------------------------------------------------
+ * createOrder   : Mağazadan gelen sipariş. Fiyat, kupon, kargo, stok ve minimum tutar
+ *                 SUNUCUDA hesaplanır (müşteri tarayıcıdan tutarı değiştiremez).
+ *                 Havale/EFT için sipariş kaydını oluşturur. Kart için PayTR ödeme bağlantısı üretir.
+ * paytrCallback : PayTR'ın ödeme sonucu bildirimi. Hash doğrulanır, sipariş güncellenir.
+ *
+ * Kurulum:
+ *   firebase functions:secrets:set PAYTR_MERCHANT_ID
+ *   firebase functions:secrets:set PAYTR_MERCHANT_KEY
+ *   firebase functions:secrets:set PAYTR_MERCHANT_SALT
+ *   npm install   (functions klasöründe)
+ *   firebase deploy --only functions
+ * PayTR panelinde "Bildirim URL" = https://<region>-<proje>.cloudfunctions.net/paytrCallback
+ * Test için ortam değişkeni PAYTR_TEST=1 (canlıda 0 / tanımsız).
+ */
+const { onCall, HttpsError, onRequest } = require('firebase-functions/v2/https');
+const { defineSecret } = require('firebase-functions/params');
+const admin = require('firebase-admin');
+const crypto = require('crypto');
+
+admin.initializeApp();
+const db = admin.firestore();
+const FieldValue = admin.firestore.FieldValue;
+
+const REGION = 'europe-west1';
+const MERCHANT_ID = defineSecret('PAYTR_MERCHANT_ID');
+const MERCHANT_KEY = defineSecret('PAYTR_MERCHANT_KEY');
+const MERCHANT_SALT = defineSecret('PAYTR_MERCHANT_SALT');
+const SITE_URL = process.env.SITE_URL || 'https://foberakozmetik.com.tr';
+const TEST_MODE = process.env.PAYTR_TEST === '1' ? 1 : 0;
+
+const PAY_BANK = 'Havale / EFT';
+const PAY_CARD = 'Kart ile Ödeme';
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+// ---------- yardımcılar ----------
+const money = n => Math.round(Number(n) * 100) / 100;
+const toKurus = v => String(Math.round(money(v) * 100));
+const tlText = v => money(v).toFixed(2);
+const hmacB64 = (str, key) => crypto.createHmac('sha256', key).update(str).digest('base64');
+const str = (v, max) => String(v ?? '').trim().slice(0, max);
+const today = () => new Date().toISOString().slice(0, 10);
+const fail = (msg, code = 'failed-precondition') => { throw new HttpsError(code, msg); };
+
+async function getSettings() {
+  const s = await db.collection('settings').doc('main').get();
+  return s.exists ? s.data() : {};
+}
+
+function parseCustomer(c = {}) {
+  const cust = {
+    name: str(c.name, 80), phone: str(c.phone, 20).replace(/\D/g, ''), email: str(c.email, 120).toLowerCase(),
+    city: str(c.city, 60), district: str(c.district, 60), address: str(c.address, 300), postal: str(c.postal, 10),
+    invoiceType: c.invoiceType === 'Kurumsal' ? 'Kurumsal' : 'Bireysel',
+    company: str(c.company, 120), taxInfo: str(c.taxInfo, 80),
+  };
+  if (cust.name.length < 3) fail('Ad soyad bilgisi girin.', 'invalid-argument');
+  if (cust.phone.length < 10) fail('Geçerli bir telefon numarası girin.', 'invalid-argument');
+  if (!EMAIL_RE.test(cust.email)) fail('Geçerli bir e-posta adresi girin.', 'invalid-argument');
+  if (!cust.city || !cust.district || cust.address.length < 8) fail('İl, ilçe ve açık adres gereklidir.', 'invalid-argument');
+  return cust; // T.C. kimlik no bilinçli olarak kaydedilmez (KVKK)
+}
+
+// Sepet satırını ürün fiyatından hesapla. Admin "stok" = satılan birim (q) olarak düşülür.
+function priceLine(prod, it) {
+  const quantity = Math.max(1, Math.min(50, Math.floor(Number(it.quantity) || 1)));
+  const packageQty = Math.floor(Number(it.packageQty) || 0);
+  const shade = (Array.isArray(prod.sh) && prod.sh[Number(it.variantIndex) || 0]) || null;
+  const sh = shade?.n || 'Standart';
+  if (packageQty > 0) {
+    const pkg = (prod.packages || []).find(x => Number(x.qty) === packageQty);
+    if (!pkg || !(Number(pkg.price) > 0)) fail(`${prod.name}: seçilen paket artık geçerli değil.`);
+    const unit = money(Number(pkg.price) / packageQty);
+    return { pid: prod.id, n: prod.name, sh, q: quantity * packageQty, p: unit, line: money(Number(pkg.price) * quantity) };
+  }
+  const unit = money(prod.price);
+  if (!(unit > 0)) fail(`${prod.name}: fiyat bilgisi yok.`);
+  return { pid: prod.id, n: prod.name, sh, q: quantity, p: unit, line: money(unit * quantity) };
+}
+
+async function applyCoupon(tx, code, subtotal) {
+  const c = str(code, 40).toUpperCase();
+  if (!c) return null;
+  const snap = await tx.get(db.collection('coupons').where('code', '==', c).limit(1));
+  if (snap.empty) fail('Kupon kodu geçersiz.');
+  const k = snap.docs[0].data();
+  if (k.off === true) fail('Bu kupon artık geçerli değil.');
+  if (k.exp && String(k.exp) < today()) fail('Kuponun süresi dolmuş.');
+  if (Number(k.min) > 0 && subtotal < Number(k.min)) fail(`Bu kupon için minimum sepet tutarı ${Number(k.min)} ₺.`);
+  let discount = k.type === 'pct' ? subtotal * (Number(k.val) || 0) / 100 : Number(k.val) || 0;
+  if (Number(k.max) > 0) discount = Math.min(discount, Number(k.max));
+  discount = Math.min(money(discount), subtotal);
+  return { id: snap.docs[0].id, code: c, discount };
+}
+
+async function nextOrderNo(tx) {
+  const ref = db.collection('counters').doc('orders');
+  const snap = await tx.get(ref);
+  const n = (snap.exists ? Number(snap.data().n) || 0 : 0) + 1;
+  tx.set(ref, { n }, { merge: true });
+  return `FB${new Date().getFullYear()}${String(n).padStart(6, '0')}`;
+}
+
+// ---------- PayTR ----------
+async function createPayTRCheckout({ orderNo, orderDocId, total, customer, ip }) {
+  const basketRows = [[`FOBERA siparis ${orderNo}`.slice(0, 200), tlText(total), 1]];
+  const merchantOid = 'FB' + String(orderNo).replace(/\D/g, '') + Date.now().toString(36).toUpperCase();
+  const userIp = String(ip || '127.0.0.1').split(',')[0].trim();
+  const email = customer.email;
+  const amount = toKurus(total);
+  const mid = MERCHANT_ID.value(), key = MERCHANT_KEY.value(), salt = MERCHANT_SALT.value();
+  const hashStr = mid + userIp + merchantOid + email + amount + basketB64 + '0' + '0' + 'TL' + TEST_MODE;
+  const token = hmacB64(hashStr + salt, key);
+  const form = new URLSearchParams({
+    merchant_id: mid, user_ip: userIp, merchant_oid: merchantOid, email, payment_amount: amount,
+    paytr_token: token, user_basket: basketB64, debug_on: '0', no_installment: '0', max_installment: '0',
+    user_name: customer.name.slice(0, 60), user_address: customer.address.slice(0, 400),
+    user_phone: customer.phone.slice(-11) || '05000000000',
+    merchant_ok_url: `${SITE_URL}/?odeme=basarili`, merchant_fail_url: `${SITE_URL}/?odeme=basarisiz`,
+    timeout_limit: '30', currency: 'TL', test_mode: String(TEST_MODE), lang: 'tr',
+  });
+  const r = await fetch('https://www.paytr.com/odeme/api/get-token', {
+    method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form,
+  });
+  const j = await r.json();
+  if (j.status !== 'success' || !j.token) {
+    console.error('PayTR get-token hatası', j);
+    throw new Error('PayTR ödeme oturumu oluşturulamadı');
+  }
+  await db.collection('orders').doc(orderDocId).set({ paytrOid: merchantOid, paymentStatus: 'Ödeme Bekleniyor' }, { merge: true });
+  return `https://www.paytr.com/odeme/guvenli/${j.token}`;
+}
+
+// ---------- createOrder (mağaza bu fonksiyonu çağırır) ----------
+exports.createOrder = onCall(
+  { region: REGION, secrets: [MERCHANT_ID, MERCHANT_KEY, MERCHANT_SALT], cors: true },
+  async (req) => {
+    const d = req.data || {};
+    const settings = await getSettings();
+    if (settings.closed) fail(settings.closedMsg || 'Mağaza geçici olarak sipariş almıyor.');
+
+    const idemKey = str(d.idempotencyKey, 80);
+    if (!idemKey) fail('Geçersiz istek.', 'invalid-argument');
+    const cust = parseCustomer(d.customer);
+    const payment = d.payment === PAY_CARD ? PAY_CARD : d.payment === PAY_BANK ? PAY_BANK : null;
+    if (!payment) fail('Bir ödeme yöntemi seçin.', 'invalid-argument');
+    if (payment === PAY_BANK && settings.payment?.bankEnabled === false) fail('Havale/EFT şu an kullanılamıyor.');
+    if (payment === PAY_CARD && settings.payment?.cardEnabled !== true) fail('Kart ile ödeme şu an kullanılamıyor.');
+    const items = Array.isArray(d.items) ? d.items.slice(0, 50) : [];
+    if (!items.length) fail('Sepetiniz boş.', 'invalid-argument');
+
+    // Idempotency: aynı istek tekrar gelirse aynı sonuç
+    const idemRef = db.collection('idempotency').doc(idemKey);
+    const prior = await idemRef.get();
+    if (prior.exists && prior.data().orderDocId) {
+      const o = await db.collection('orders').doc(prior.data().orderDocId).get();
+      if (o.exists) {
+        const od = o.data();
+        const checkoutUrl = payment === PAY_CARD && od.paid !== 1
+          ? await createPayTRCheckout({ orderNo: od.no, orderDocId: o.id, total: od.total, customer: cust, ip: req.rawRequest?.ip }).catch(() => null)
+          : null;
+        return { orderNo: od.no, checkoutUrl, paymentError: payment === PAY_CARD && !checkoutUrl };
+      }
+    }
+
+    // Ürünleri ve fiyatları sunucuda oku
+    const ids = [...new Set(items.map(i => str(i.pid, 120)).filter(Boolean))];
+    const refs = ids.map(id => db.collection('products').doc(id));
+    const lines = [];
+    let orderDocId, orderNo, subtotal = 0, discount = 0, ship = 0, total = 0, couponCode = '', couponId = null;
+
+    await db.runTransaction(async (tx) => {
+      const snaps = await tx.getAll(...refs);
+      const byId = new Map(snaps.filter(s => s.exists).map(s => [s.id, { id: s.id, ...s.data() }]));
+      const need = new Map();
+      lines.length = 0;
+      for (const it of items) {
+        const prod = byId.get(str(it.pid, 120));
+        if (!prod || prod.off === true) fail('Sepetinizdeki bir ürün artık satışta değil. Lütfen sepetinizi kontrol edin.');
+        const line = priceLine(prod, it);
+        lines.push(line);
+        need.set(prod.id, (need.get(prod.id) || 0) + line.q);
+      }
+      for (const [pid, qty] of need) {
+        const prod = byId.get(pid);
+        if (Number(prod.stock) < qty) fail(`Stok yetersiz: ${prod.name}`);
+      }
+      subtotal = money(lines.reduce((s, l) => s + l.line, 0));
+      const coupon = await applyCoupon(tx, d.coupon, subtotal);
+      discount = coupon?.discount || 0;
+      couponCode = coupon?.code || '';
+      couponId = coupon?.id || null;
+      const afterDisc = money(subtotal - discount);
+      const minOrder = Number(settings.minOrder ?? 499);
+      if (afterDisc < minOrder) fail(`Minimum sipariş tutarı ${minOrder} ₺.`);
+      ship = afterDisc >= Number(settings.free ?? 1500) ? 0 : Number(settings.ship ?? 140);
+      total = money(afterDisc + ship);
+
+      orderNo = await nextOrderNo(tx);
+      const orderRef = db.collection('orders').doc();
+      orderDocId = orderRef.id;
+      const iso = new Date().toISOString();
+      tx.set(orderRef, {
+        no: orderNo, st: 'Yeni', cust: cust.name, phone: cust.phone, email: cust.email,
+        addr: cust.address, city: cust.city, district: cust.district, postal: cust.postal,
+        invoiceType: cust.invoiceType, company: cust.company, taxInfo: cust.taxInfo,
+        items: lines.map(l => ({ pid: l.pid, n: l.n, sh: l.sh, q: l.q, p: l.p })),
+        subtotal, discount, ship, total, coupon: couponCode,
+        pay: payment, payStatus: payment === PAY_CARD ? 'Ödeme Bekleniyor' : 'Havale Bekleniyor',
+        paid: 0, carrier: '', track: '', note: str(d.note, 300),
+        stockReserved: true, createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp(),
+        statusHistory: [{ status: 'Yeni', at: iso }], idempotencyKey: idemKey,
+      });
+      for (const [pid, qty] of need) {
+        tx.update(db.collection('products').doc(pid), { stock: Number(byId.get(pid).stock) - qty });
+      }
+      if (couponId) tx.update(db.collection('coupons').doc(couponId), { used: FieldValue.increment(1) });
+      tx.set(idemRef, { orderDocId, orderNo, createdAt: FieldValue.serverTimestamp() });
+    });
+
+    let checkoutUrl = null;
+    if (payment === PAY_CARD) {
+      try {
+        checkoutUrl = await createPayTRCheckout({
+          orderNo, orderDocId, total, customer: cust, ip: req.rawRequest?.ip,
+        });
+      } catch (e) {
+        console.error('PayTR hatası', orderNo, e.message);
+        return { orderNo, paymentError: true, paymentMessage: 'Ödeme sayfası açılamadı. Siparişiniz kaydedildi; lütfen havale/EFT ile tamamlayın veya bizimle iletişime geçin.' };
+      }
+    }
+    return { orderNo, checkoutUrl, paymentError: false };
+  }
+);
+
+
+// ---------- PayTR bildirimi ----------
+exports.paytrCallback = onRequest(
+  { region: REGION, secrets: [MERCHANT_KEY, MERCHANT_SALT] },
+  async (req, res) => {
+    try {
+      const { merchant_oid, status, total_amount, hash } = req.body || {};
+      const expected = hmacB64(String(merchant_oid) + MERCHANT_SALT.value() + String(status) + String(total_amount), MERCHANT_KEY.value());
+      if (!merchant_oid || hash !== expected) return res.status(400).send('hash mismatch');
+      const q = await db.collection('orders').where('paytrOid', '==', String(merchant_oid)).limit(1).get();
+      if (!q.empty) {
+        const ref = q.docs[0].ref;
+        const iso = new Date().toISOString();
+        if (status === 'success') {
+          await ref.set({ paid: 1, payStatus: 'Ödeme Alındı', paidAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+        } else {
+          await ref.set({ payStatus: 'Ödeme Başarısız', updatedAt: FieldValue.serverTimestamp(),
+            statusHistory: FieldValue.arrayUnion({ status: 'Ödeme Başarısız', at: iso }) }, { merge: true });
+        }
+      }
+      return res.status(200).send('OK');
+    } catch (e) {
+      console.error(e);
+      return res.status(500).send('error');
+    }
+  }
+);
