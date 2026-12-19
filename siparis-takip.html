@@ -24,7 +24,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,253,253,.95);border-
 h1{font:400 clamp(26px,4vw,34px)/1.2 Georgia,serif;margin:6px 0;color:#523543}
 .lead{color:var(--muted);margin:0 0 18px;font-size:14px;max-width:620px}
 .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 14px 38px rgba(105,50,70,.08);min-width:0}
-.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+.form{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
 label{display:block;color:#7d6a74;font-size:12px;font-weight:700;margin:0 0 6px}
 .input{width:100%;border:1px solid var(--line);border-radius:12px;background:#fffdfd;padding:13px 14px;color:var(--text);outline:none}
 .input:focus{border-color:#d991ad;box-shadow:0 0 0 3px rgba(217,79,131,.12)}
@@ -102,21 +102,18 @@ button[aria-label="Kapat"],button.close-btn{display:inline-grid;place-items:cent
 <main class="wrap">
   <span class="eyebrow">SİPARİŞ TAKİBİ</span>
   <h1>Siparişini takip et</h1>
-  <p class="lead">Sipariş numaranızı ve sipariş verirken kullandığınız telefon numarasının son 4 hanesini girin. Durum, ödeme ve kargo bilgileri burada görünür.</p>
+  <p class="lead">Sipariş onay ekranında gösterilen 8 haneli sipariş numarasını girin. Durum, kargo ve takip bilgileri burada görünür.</p>
 
   <section class="card">
     <form class="form" id="lookup" novalidate>
       <div>
         <label for="orderNo">Sipariş numarası</label>
-        <input class="input" id="orderNo" inputmode="text" maxlength="12" autocomplete="off" placeholder="FB2026000001">
-      </div>
-      <div>
-        <label for="phoneLast4">Telefon numaranızın son 4 hanesi</label>
-        <input class="input" id="phoneLast4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234">
+        <input class="input" id="orderNo" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="12345678">
+<input id="phone4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Telefonunuzun son 4 hanesi">
       </div>
       <button class="btn" id="searchBtn" type="submit">Sipariş ara</button>
     </form>
-    <p class="hint">Güvenlik için sipariş numarasıyla birlikte kayıtlı telefonunuzun son 4 hanesi doğrulanır. Eski siparişlerde 8 haneli numara da kullanılabilir.</p>
+    <p class="hint">Sipariş numaranızı başkalarıyla paylaşmayın; numara ile sipariş durumu görülebilir.</p>
     <div id="msg"></div>
     <div id="result"></div>
   </section>
@@ -124,15 +121,22 @@ button[aria-label="Kapat"],button.close-btn{display:inline-grid;place-items:cent
 
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import {getFunctions,httpsCallable} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js';
+import {getFirestore,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const app=initializeApp({apiKey:'AIzaSyBuzB8PaY5dWiLLprsu1e_vksffyn2HBns',authDomain:'fobera-e5dba.firebaseapp.com',projectId:'fobera-e5dba',storageBucket:'fobera-e5dba.firebasestorage.app',messagingSenderId:'345714911283',appId:'1:345714911283:web:79b4a363c63f3cd03b1b46'});
-const trackFn=httpsCallable(getFunctions(app,'europe-west1'),'trackOrder');
+const fdb=getFirestore(app);
+const API_BASE='https://fobera-api.velatyasar76.workers.dev';
+async function trackApi(payload){
+  const res=await fetch(API_BASE+'/trackOrder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const j=await res.json().catch(()=>({}));
+  if(!res.ok) throw new Error(j.message||'Sipariş bilgisi alınamadı.');
+  return j;
+}
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tl=n=>(+n||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₺';
-const fmt=t=>{if(!t)return '';const v=t?.toDate?t.toDate():(t?.seconds?new Date(t.seconds*1000):new Date(t));return isNaN(v)?'':v.toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+const fmt=t=>{if(!t)return '';const d=new Date(t);return isNaN(d)?'':d.toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};
 const STEPS=['Yeni','Hazırlanıyor','Kargoda','Kurye Dağıtımında','Teslim'];
 const LABELS=['Alındı','Hazırlanıyor','Kargoda','Dağıtımda','Teslim edildi'];
 const CARRIERS=[
@@ -176,46 +180,41 @@ function render(o){
 }
 
 async function query(silent){
-  if(!last)return false;
+  if(!last)return;
   try{
-    const data=(await trackFn(last)).data||{};
-    if(!data.no)throw new Error('Sipariş bilgileri alınamadı.');
-    $('msg').innerHTML=''; render(data); return true;
+    const data=await trackApi({orderNo:last.orderNo,phone4:last.phone4});
+    $('msg').innerHTML=''; render(data);
   }catch(e){
     console.error(e);
     if(!silent){$('msg').innerHTML=`<div class="msg err" role="alert">${esc(e.message||'Sipariş bilgisi alınamadı.')}</div>`;$('result').innerHTML='';}
-    return false;
   }
 }
 
 $('lookup').addEventListener('submit',async ev=>{
   ev.preventDefault();
   if(busy)return;
-  const no=$('orderNo').value.replace(/\s/g,'').toUpperCase();
-  const phoneLast4=$('phoneLast4').value.replace(/\D/g,'');
-  const badNo=!(/^FB\d{10}$/.test(no)||/^\d{8}$/.test(no));
-  const badPhone=!/^\d{4}$/.test(phoneLast4);
-  $('orderNo').classList.toggle('bad',badNo);
-  $('phoneLast4').classList.toggle('bad',badPhone);
-  if(badNo||badPhone){$('msg').innerHTML='<div class="msg err">Sipariş numarasını ve telefon numarasının son 4 hanesini kontrol edin.</div>';return}
-  last={orderNo:no,phoneLast4};
+  const no=$('orderNo').value.trim().toUpperCase();
+  const p4=($('phone4')?.value||'').replace(/\D/g,'');
+  const okNo=/^(FB\d{10}|\d{8})$/.test(no);
+  $('orderNo').classList.toggle('bad',!okNo);
+  if(!okNo||p4.length!==4){$('msg').innerHTML='<div class="msg err">Sipariş numarası (FB… ya da 8 haneli) ve telefonunuzun son 4 hanesi gerekli.</div>';return}
+  last={orderNo:no,phone4:p4};
   busy=true; $('searchBtn').disabled=true; $('searchBtn').textContent='Aranıyor…';
   $('msg').innerHTML='<div class="msg info">Sipariş bilgileri kontrol ediliyor…</div>';
   $('result').innerHTML='<div class="skeleton"></div><div class="skeleton" style="width:70%"></div>';
   try{
-    clearInterval(timer);
-    const found=await query(false);
-    if(found)timer=setInterval(()=>query(true),30000);
+    await query(false);
+    clearInterval(timer); timer=setInterval(()=>query(true),30000);
     const u=new URL(location.href); u.searchParams.set('no',no); history.replaceState(null,'',u);
   }finally{busy=false;$('searchBtn').disabled=false;$('searchBtn').textContent='Sipariş ara'}
 });
 
 const q=new URLSearchParams(location.search);
-if(q.get('no')){$('orderNo').value=q.get('no').replace(/\s/g,'').slice(0,12).toUpperCase();}
+if(q.get('no')){$('orderNo').value=q.get('no').replace(/\D/g,'').slice(0,8); $('lookup').requestSubmit();}
 </script>
 <footer style="max-width:960px;margin:34px auto 22px;padding:20px 16px 0;border-top:1px solid rgba(0,0,0,.1);font:13px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;color:#77636d">
 <div style="display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center"><a href="/hakkimizda" style="color:inherit">Hakkımızda</a><a href="/iade-ve-teslimat" style="color:inherit">Teslimat ve iade şartları</a><a href="/gizlilik-sozlesmesi" style="color:inherit">Gizlilik sözleşmesi</a><a href="/mesafeli-satis-sozlesmesi" style="color:inherit">Mesafeli satış sözleşmesi</a><a href="/kvkk" style="color:inherit">KVKK</a></div>
-<div class="pl-row" style="justify-content:center"><svg class="pl" width="47" height="30" viewBox="0 0 60 38" role="img" aria-label="Visa"><title>Visa</title><rect width="60" height="38" rx="5" fill="#fff"/><text x="30" y="27" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="900" font-style="italic" fill="#1A1F71" letter-spacing="-.5">VISA</text></svg><svg class="pl" width="47" height="30" viewBox="0 0 60 38" role="img" aria-label="Mastercard"><title>Mastercard</title><rect width="60" height="38" rx="5" fill="#fff"/><clipPath id="fbmc"><circle cx="24" cy="19" r="11"/></clipPath><circle cx="24" cy="19" r="11" fill="#EB001B"/><circle cx="36" cy="19" r="11" fill="#F79E1B"/><circle cx="36" cy="19" r="11" fill="#FF5F00" clip-path="url(#fbmc)"/></svg><span class="pl-iz"><svg class="pl" width="110" height="30" viewBox="0 0 140 38" role="img" aria-label="PayTR ile Güvenli Ödeme"><title>PayTR ile Güvenli Ödeme</title><rect width="140" height="38" rx="5" fill="#fff"/><text x="10" y="25" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="800" fill="#00A3E0">PayTR</text><text x="78" y="24" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="700" fill="#555">Güvenli Ödeme</text></svg></span></div>
+<div class="pl-row" style="justify-content:center"><svg class="pl" width="47" height="30" viewBox="0 0 60 38" role="img" aria-label="Visa"><title>Visa</title><rect width="60" height="38" rx="5" fill="#fff"/><text x="30" y="27" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="900" font-style="italic" fill="#1A1F71" letter-spacing="-.5">VISA</text></svg><svg class="pl" width="47" height="30" viewBox="0 0 60 38" role="img" aria-label="Mastercard"><title>Mastercard</title><rect width="60" height="38" rx="5" fill="#fff"/><clipPath id="fbmc"><circle cx="24" cy="19" r="11"/></clipPath><circle cx="24" cy="19" r="11" fill="#EB001B"/><circle cx="36" cy="19" r="11" fill="#F79E1B"/><circle cx="36" cy="19" r="11" fill="#FF5F00" clip-path="url(#fbmc)"/></svg><span class="pl-iz"><img class="pl" height="30" src="/iyzico-ile-ode.png" alt="iyzico ile Öde" loading="lazy" onerror="this.parentNode.classList.add('nf');this.remove()"><svg class="pl" width="98" height="30" viewBox="0 0 124 38" role="img" aria-label="iyzico ile Öde"><title>iyzico ile Öde</title><rect width="124" height="38" rx="5" fill="#fff"/><text x="10" y="25" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="800" fill="#1E64FF">iyzico</text><text x="70" y="24" font-family="Arial,Helvetica,sans-serif" font-size="11" font-weight="700" fill="#555">ile Öde</text></svg></span></div>
 <div style="margin-top:12px">© FOBERA Kozmetik. Tüm hakları saklıdır.</div></footer>
 </body>
 </html>

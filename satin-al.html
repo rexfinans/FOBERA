@@ -245,11 +245,16 @@ button[aria-label="Kapat"],button.close-btn,button.modal-close{display:inline-gr
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import {getFirestore,collection,doc,onSnapshot,writeBatch,serverTimestamp} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
-import {getFunctions,httpsCallable} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js';
 
 const firebaseConfig={apiKey:'AIzaSyBuzB8PaY5dWiLLprsu1e_vksffyn2HBns',authDomain:'fobera-e5dba.firebaseapp.com',projectId:'fobera-e5dba',storageBucket:'fobera-e5dba.firebasestorage.app',messagingSenderId:'345714911283',appId:'1:345714911283:web:79b4a363c63f3cd03b1b46'};
-const app=initializeApp(firebaseConfig), db=getFirestore(app), fns=getFunctions(app,'europe-west1');
-const createOrderFn=httpsCallable(fns,'createOrder');
+const app=initializeApp(firebaseConfig), db=getFirestore(app);
+const API_BASE='https://fobera-api.velatyasar76.workers.dev';
+async function workerPost(path, body){
+  const res=await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
+  const j=await res.json().catch(()=>({}));
+  if(!res.ok){const e=new Error(j.message||'Sipariş oluşturulamadı.');e.code='api/'+(j.error||res.status);throw e;}
+  return j;
+}
 
 /* ---------- yardımcılar ---------- */
 const $=id=>document.getElementById(id);
@@ -560,7 +565,7 @@ if(subtotal()<minOrder())return toast('Minimum sipariş tutarı '+tl(minOrder())
   busy=true; btn.disabled=true; btn.textContent='Sipariş oluşturuluyor…';
   try{
     let r;
-    {r=(await createOrderFn({customer:d.customer,payment:d.payment,carrier:d.carrier,idempotencyKey:idemKey,coupon:coupon?.code||'',items:cart.map(i=>({pid:i.id,quantity:+i.q||1,variantIndex:+i.sh||0,bundleParentId:i.bundleParentId||'',packageQty:+i.packageQty||0,packageUnitPrice:i.bp==null?null:+i.bp,packageTotalPrice:i.packageQty&&i.bp!=null?(+i.bp)*(+i.packageQty):null}))})).data||{}}
+    {r=(await workerPost('/createOrder',{customer:d.customer,payment:d.payment,carrier:d.carrier,idempotencyKey:idemKey,coupon:coupon?.code||'',items:cart.map(i=>({pid:i.id,quantity:+i.q||1,variantIndex:+i.sh||0,bundleParentId:i.bundleParentId||'',packageQty:+i.packageQty||0,packageUnitPrice:i.bp==null?null:+i.bp,packageTotalPrice:i.packageQty&&i.bp!=null?(+i.bp)*(+i.packageQty):null}))}))||{}}
     if(!r.orderNo)throw new Error('Sipariş numarası alınamadı.');
     localStorage.removeItem('fb_cart'); sessionStorage.removeItem('fb_current_coupon');
     cart=[]; coupon=null; idemKey=null; orderDone=true;

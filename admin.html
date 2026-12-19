@@ -913,7 +913,6 @@ import {
   deleteDoc, getDoc, setDoc, serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getStorage, ref as sRef, uploadString, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
-import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBuzB8PaY5dWiLLprsu1e_vksffyn2HBns",
@@ -928,9 +927,16 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 const storage = getStorage(app);
-const fns = getFunctions(app, 'europe-west1');
-const callSavePaytr = httpsCallable(fns, 'savePayTRSettings');
-const callPaytrStatus = httpsCallable(fns, 'getPayTRStatus');
+const API_BASE = 'https://fobera-api.velatyasar76.workers.dev';
+async function workerCall(method, path, body){
+  const token = await auth.currentUser.getIdToken();
+  const res = await fetch(API_BASE + path, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: body ? JSON.stringify(body) : undefined });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(j.message || ('HTTP ' + res.status));
+  return j;
+}
+const callSavePaytr = async (data) => workerCall('POST', '/admin/paytr-save', data);
+const callPaytrStatus = async () => ({ data: await workerCall('GET', '/admin/paytr-status') });
 
 /* ---- Ürün görselleri: base64 yerine Firebase Storage URL'si (Firestore 1 MB sınırı + SEO) ---- */
 const isDataUrl = v => typeof v === 'string' && v.startsWith('data:');
