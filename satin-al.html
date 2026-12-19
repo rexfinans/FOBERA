@@ -307,7 +307,7 @@ function paymentChoices(){
 }
 
 /* ---------- form değerlerini koru ---------- */
-const FIELD_IDS=['custName','custPhone','custEmail','custAddress','custTc','custPay'];
+const FIELD_IDS=['custName','custPhone','custEmail','custAddress','custPay'];
 const ILLER='Adana,Adıyaman,Afyonkarahisar,Ağrı,Aksaray,Amasya,Ankara,Antalya,Ardahan,Artvin,Aydın,Balıkesir,Bartın,Batman,Bayburt,Bilecik,Bingöl,Bitlis,Bolu,Burdur,Bursa,Çanakkale,Çankırı,Çorum,Denizli,Diyarbakır,Düzce,Edirne,Elazığ,Erzincan,Erzurum,Eskişehir,Gaziantep,Giresun,Gümüşhane,Hakkari,Hatay,Iğdır,Isparta,İstanbul,İzmir,Kahramanmaraş,Karabük,Karaman,Kars,Kastamonu,Kayseri,Kırıkkale,Kırklareli,Kırşehir,Kilis,Kocaeli,Konya,Kütahya,Malatya,Manisa,Mardin,Mersin,Muğla,Muş,Nevşehir,Niğde,Ordu,Osmaniye,Rize,Sakarya,Samsun,Siirt,Sinop,Sivas,Şanlıurfa,Şırnak,Tekirdağ,Tokat,Trabzon,Tunceli,Uşak,Van,Yalova,Yozgat,Zonguldak'.split(',');
 const ILCE_DATA=`
 Adana:Aladağ,Ceyhan,Çukurova,Feke,İmamoğlu,Karaisalı,Karataş,Kozan,Pozantı,Saimbeyli,Sarıçam,Seyhan,Tufanbeyli,Yumurtalık,Yüreğir
@@ -479,7 +479,6 @@ function render(){
         <h2><span class="num">2</span>Ödeme yöntemi</h2>
         <label style="font-weight:700;font-size:13px;display:block;margin:6px 0 4px">Kargo firması (sabit ${tl(shipping())})</label><select class="input" id="custCarrier" aria-label="Kargo firması">${carrierOpts()}</select>
         <select class="input" id="custPay" aria-label="Ödeme yöntemi">${!defaultPay?'<option value="">Ödeme yöntemi henüz ayarlanmadı</option>':''}${payOpt('Havale / EFT',ch.bank)}${payOpt('Kart ile Ödeme',ch.card)}</select>
-        <div class="field" id="tcWrap" style="display:none;margin-top:12px"><label for="custTc">T.C. Kimlik No <span class="req">*</span></label><input class="input" id="custTc" inputmode="numeric" maxlength="11"></div>
         <div id="paymentInfo"></div>
       </section>
     </div>
@@ -524,7 +523,7 @@ function wireUI(){
 }
 function updatePayment(){
   const m=$('custPay')?.value,el=$('paymentInfo');if(!el)return;
-  $('tcWrap').style.display=m==='Kart ile Ödeme'?'':'none';
+  
   el.innerHTML=m==='Havale / EFT'?bankBox()+receiptBox():m==='Kart ile Ödeme'?'<div class="card-info">Siparişi tamamladığınızda ödeme sağlayıcısının sayfasına yönlendirilirsiniz.</div>':'';
   $('stepPay')?.classList.toggle('on',!!m);
   syncBtn();
@@ -533,7 +532,7 @@ function updatePayment(){
 /* ---------- doğrulama ve gönderim ---------- */
 function collect(){
   const v=id=>($(id)?.value||'').trim();
-  return {customer:{name:v('custName'),phone:digits(v('custPhone')),email:v('custEmail'),city:v('custCity'),district:v('custDistrict'),address:v('custAddress')+' [Kargo: '+v('custCarrier')+']',zip:'',tc:digits(v('custTc')),invoiceType:'bireysel',company:'',taxNo:'',taxOffice:''},payment:v('custPay'),carrier:v('custCarrier')};
+  return {customer:{name:v('custName'),phone:digits(v('custPhone')),email:v('custEmail'),city:v('custCity'),district:v('custDistrict'),address:v('custAddress')+' [Kargo: '+v('custCarrier')+']',zip:'',tc:'',invoiceType:'bireysel',company:'',taxNo:'',taxOffice:''},payment:v('custPay'),carrier:v('custCarrier')};
 }
 function validate(d){
   const c=d.customer;
@@ -542,7 +541,7 @@ function validate(d){
   if(!EMAIL_RE.test(c.email))return 'Geçerli bir e-posta adresi girin.';
   if(!c.city||!c.district||c.address.length<8)return 'İl, ilçe ve açık adres gereklidir.';
   if(!d.payment)return 'Bir ödeme yöntemi seçin.';
-  if(d.payment==='Kart ile Ödeme'&&!/^\d{11}$/.test(c.tc))return 'Kart ödemesi için 11 haneli T.C. kimlik numarası girin.';
+  
   if(!$('agree')?.checked)return 'Devam etmek için koşulları onaylayın.';
   return '';
 }
