@@ -1,0 +1,6 @@
+// Mevcut firestore.rules dosyanızın "match /databases/{database}/documents { ... }" bloğunun İÇİNE ekleyin.
+// PayTR bilgileri (gizli anahtar dahil) yalnızca sunucu (Cloud Functions) tarafından okunur.
+// İstemciler (tarayıcı) bu belgeye hiçbir şekilde okuma/yazma yapamaz.
+match /gateway/{docId} {
+  allow read, write: if false;
+}

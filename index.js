@@ -31,6 +31,27 @@ const MERCHANT_SALT = defineSecret('PAYTR_MERCHANT_SALT');
 const SITE_URL = process.env.SITE_URL || 'https://foberakozmetik.com.tr';
 const TEST_MODE = process.env.PAYTR_TEST === '1' ? 1 : 0;
 
+const GATEWAY_DOC = () => db.collection('gateway').doc('paytr');
+const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+
+// PayTR bilgileri: önce admin panelinden kaydedilen (gateway/paytr), yoksa Firebase Secret.
+async function paytrCreds() {
+  const s = await GATEWAY_DOC().get();
+  const d = s.exists ? s.data() : {};
+  if (d.merchant_id && d.merchant_key && d.merchant_salt) {
+    return { mid: String(d.merchant_id), key: String(d.merchant_key), salt: String(d.merchant_salt), test: d.testMode === true ? 1 : 0 };
+  }
+  return { mid: MERCHANT_ID.value(), key: MERCHANT_KEY.value(), salt: MERCHANT_SALT.value(), test: TEST_MODE };
+}
+
+function assertAdmin(req) {
+  if (!req.auth) fail('Giriş gerekli.', 'unauthenticated');
+  const t = req.auth.token;
+  if (t.firebase?.sign_in_provider !== 'password' || !ADMIN_EMAILS.includes(String(t.email || '').toLowerCase())) {
+    fail('Bu işlem için yönetici yetkisi gerekli.', 'permission-denied');
+  }
+}
+
 const PAY_BANK = 'Havale / EFT';
 const PAY_CARD = 'Kart ile Ödeme';
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -110,8 +131,8 @@ async function createPayTRCheckout({ orderNo, orderDocId, total, customer, ip })
   const userIp = String(ip || '127.0.0.1').split(',')[0].trim();
   const email = customer.email;
   const amount = toKurus(total);
-  const mid = MERCHANT_ID.value(), key = MERCHANT_KEY.value(), salt = MERCHANT_SALT.value();
-  const hashStr = mid + userIp + merchantOid + email + amount + basketB64 + '0' + '0' + 'TL' + TEST_MODE;
+  const { mid, key, salt, test } = await paytrCreds();
+  const hashStr = mid + userIp + merchantOid + email + amount + basketB64 + '0' + '0' + 'TL' + test;
   const token = hmacB64(hashStr + salt, key);
   const form = new URLSearchParams({
     merchant_id: mid, user_ip: userIp, merchant_oid: merchantOid, email, payment_amount: amount,
@@ -119,7 +140,7 @@ async function createPayTRCheckout({ orderNo, orderDocId, total, customer, ip })
     user_name: customer.name.slice(0, 60), user_address: customer.address.slice(0, 400),
     user_phone: customer.phone.slice(-11) || '05000000000',
     merchant_ok_url: `${SITE_URL}/?odeme=basarili`, merchant_fail_url: `${SITE_URL}/?odeme=basarisiz`,
-    timeout_limit: '30', currency: 'TL', test_mode: String(TEST_MODE), lang: 'tr',
+    timeout_limit: '30', currency: 'TL', test_mode: String(test), lang: 'tr',
   });
   const r = await fetch('https://www.paytr.com/odeme/api/get-token', {
     method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form,
@@ -242,7 +263,8 @@ exports.paytrCallback = onRequest(
   async (req, res) => {
     try {
       const { merchant_oid, status, total_amount, hash } = req.body || {};
-      const expected = hmacB64(String(merchant_oid) + MERCHANT_SALT.value() + String(status) + String(total_amount), MERCHANT_KEY.value());
+      const c = await paytrCreds();
+      const expected = hmacB64(String(merchant_oid) + c.salt + String(status) + String(total_amount), c.key);
       if (!merchant_oid || hash !== expected) return res.status(400).send('hash mismatch');
       const q = await db.collection('orders').where('paytrOid', '==', String(merchant_oid)).limit(1).get();
       if (!q.empty) {
@@ -262,3 +284,36 @@ exports.paytrCallback = onRequest(
     }
   }
 );
+
+// ---------- Yönetici: PayTR bağlantısını admin panelinden kaydet ----------
+// Anahtarlar istemciye (tarayıcıya) hiçbir zaman geri gönderilmez.
+exports.savePayTRSettings = onCall({ region: REGION, cors: true }, async (req) => {
+  assertAdmin(req);
+  const d = req.data || {};
+  const mid = str(d.merchant_id, 20).replace(/\D/g, '');
+  if (!mid) fail('Mağaza numarası gerekli.', 'invalid-argument');
+  const cur = (await GATEWAY_DOC().get()).data() || {};
+  const key = str(d.merchant_key, 100) || cur.merchant_key || '';
+  const salt = str(d.merchant_salt, 100) || cur.merchant_salt || '';
+  if (!key || !salt) fail('Mağaza parolası ve gizli anahtar gerekli.', 'invalid-argument');
+  await GATEWAY_DOC().set({
+    merchant_id: mid, merchant_key: key, merchant_salt: salt,
+    testMode: d.testMode === true,
+    updatedAt: FieldValue.serverTimestamp(), updatedBy: req.auth.token.email,
+  }, { merge: true });
+  return { ok: true, merchant_id: mid, testMode: d.testMode === true };
+});
+
+exports.getPayTRStatus = onCall({ region: REGION, cors: true }, async (req) => {
+  assertAdmin(req);
+  const d = (await GATEWAY_DOC().get()).data() || {};
+  const configured = !!(d.merchant_id && d.merchant_key && d.merchant_salt);
+  return {
+    configured,
+    merchant_id: d.merchant_id || '',
+    testMode: d.testMode === true,
+    hasKey: !!d.merchant_key,
+    hasSalt: !!d.merchant_salt,
+    updatedAt: d.updatedAt?.toDate ? d.updatedAt.toDate().toISOString() : null,
+  };
+});

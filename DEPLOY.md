@@ -10,7 +10,19 @@
 ## 2. Firebase planı
 Cloud Functions'ın PayTR'a dış bağlantı yapabilmesi için proje **Blaze** planında olmalıdır.
 
-## 3. Gizli anahtarlar (PayTR)
+## 3. Yönetici e-postası (zorunlu)
+`functions/.env` dosyası oluşturun (deploy öncesi):
+```
+ADMIN_EMAILS=sizin-admin-epostaniz@ornek.com
+```
+Bu adres, admin panelinde PayTR bilgilerini kaydedebilecek tek kişidir.
+
+## 3a. PayTR bilgileri (admin panelinden, önerilen)
+Admin > Site Ayarları > Ödemeler > **PayTR Bağlantısı** bölümüne Mağaza No, Mağaza Parolası ve Gizli Anahtar'ı girip kaydedin. Parola ve anahtar sunucuda saklanır, tekrar gösterilmez.
+Firestore kurallarına `firestore.rules.snippet` içeriğini ekleyin ve deploy edin: `firebase deploy --only firestore:rules`
+
+## 3b. Alternatif: Firebase Secret
+Admin paneli yerine Secret kullanmak isterseniz (panelde kayıt yoksa bu kullanılır):
 ```
 firebase functions:secrets:set PAYTR_MERCHANT_ID
 firebase functions:secrets:set PAYTR_MERCHANT_KEY
