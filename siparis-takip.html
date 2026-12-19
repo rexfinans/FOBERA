@@ -24,7 +24,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,253,253,.95);border-
 h1{font:400 clamp(26px,4vw,34px)/1.2 Georgia,serif;margin:6px 0;color:#523543}
 .lead{color:var(--muted);margin:0 0 18px;font-size:14px;max-width:620px}
 .card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:0 14px 38px rgba(105,50,70,.08);min-width:0}
-.form{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end}
 label{display:block;color:#7d6a74;font-size:12px;font-weight:700;margin:0 0 6px}
 .input{width:100%;border:1px solid var(--line);border-radius:12px;background:#fffdfd;padding:13px 14px;color:var(--text);outline:none}
 .input:focus{border-color:#d991ad;box-shadow:0 0 0 3px rgba(217,79,131,.12)}
@@ -102,17 +102,21 @@ button[aria-label="Kapat"],button.close-btn{display:inline-grid;place-items:cent
 <main class="wrap">
   <span class="eyebrow">SİPARİŞ TAKİBİ</span>
   <h1>Siparişini takip et</h1>
-  <p class="lead">Sipariş onay ekranında gösterilen 8 haneli sipariş numarasını girin. Durum, kargo ve takip bilgileri burada görünür.</p>
+  <p class="lead">Sipariş numaranızı ve sipariş verirken kullandığınız telefon numarasının son 4 hanesini girin. Durum, ödeme ve kargo bilgileri burada görünür.</p>
 
   <section class="card">
     <form class="form" id="lookup" novalidate>
       <div>
         <label for="orderNo">Sipariş numarası</label>
-        <input class="input" id="orderNo" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="12345678">
+        <input class="input" id="orderNo" inputmode="text" maxlength="12" autocomplete="off" placeholder="FB2026000001">
+      </div>
+      <div>
+        <label for="phoneLast4">Telefon numaranızın son 4 hanesi</label>
+        <input class="input" id="phoneLast4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="1234">
       </div>
       <button class="btn" id="searchBtn" type="submit">Sipariş ara</button>
     </form>
-    <p class="hint">Sipariş numaranızı başkalarıyla paylaşmayın; numara ile sipariş durumu görülebilir.</p>
+    <p class="hint">Güvenlik için sipariş numarasıyla birlikte kayıtlı telefonunuzun son 4 hanesi doğrulanır. Eski siparişlerde 8 haneli numara da kullanılabilir.</p>
     <div id="msg"></div>
     <div id="result"></div>
   </section>
@@ -121,16 +125,14 @@ button[aria-label="Kapat"],button.close-btn{display:inline-grid;place-items:cent
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
 import {getFunctions,httpsCallable} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js';
-import {getFirestore,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const app=initializeApp({apiKey:'AIzaSyBuzB8PaY5dWiLLprsu1e_vksffyn2HBns',authDomain:'fobera-e5dba.firebaseapp.com',projectId:'fobera-e5dba',storageBucket:'fobera-e5dba.firebasestorage.app',messagingSenderId:'345714911283',appId:'1:345714911283:web:79b4a363c63f3cd03b1b46'});
-const fdb=getFirestore(app);
 const trackFn=httpsCallable(getFunctions(app,'europe-west1'),'trackOrder');
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tl=n=>(+n||0).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' ₺';
-const fmt=t=>{if(!t)return '';const d=new Date(t);return isNaN(d)?'':d.toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};
+const fmt=t=>{if(!t)return '';const v=t?.toDate?t.toDate():(t?.seconds?new Date(t.seconds*1000):new Date(t));return isNaN(v)?'':v.toLocaleString('tr-TR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})};
 const STEPS=['Yeni','Hazırlanıyor','Kargoda','Kurye Dağıtımında','Teslim'];
 const LABELS=['Alındı','Hazırlanıyor','Kargoda','Dağıtımda','Teslim edildi'];
 const CARRIERS=[
@@ -174,43 +176,42 @@ function render(o){
 }
 
 async function query(silent){
-  if(!last)return;
+  if(!last)return false;
   try{
-    let data;
-    try{data=(await trackFn(last)).data||{}}
-    catch(fe){
-      console.warn('trackOrder çalışmadı, Firestore tracking kaydı okunuyor',fe);
-      const s=await getDoc(doc(fdb,'tracking',last.orderNo));
-      if(!s.exists())throw new Error('Bu numarayla sipariş bulunamadı.');
-      data={no:last.orderNo,...s.data()};
-    }
-    $('msg').innerHTML=''; render(data);
+    const data=(await trackFn(last)).data||{};
+    if(!data.no)throw new Error('Sipariş bilgileri alınamadı.');
+    $('msg').innerHTML=''; render(data); return true;
   }catch(e){
     console.error(e);
     if(!silent){$('msg').innerHTML=`<div class="msg err" role="alert">${esc(e.message||'Sipariş bilgisi alınamadı.')}</div>`;$('result').innerHTML='';}
+    return false;
   }
 }
 
 $('lookup').addEventListener('submit',async ev=>{
   ev.preventDefault();
   if(busy)return;
-  const no=$('orderNo').value.replace(/\D/g,'');
-  const bad=!/^\d{8}$/.test(no);
-  $('orderNo').classList.toggle('bad',bad);
-  if(bad){$('msg').innerHTML='<div class="msg err">Sipariş numarası 8 haneli bir rakam dizisidir.</div>';return}
-  last={orderNo:no};
+  const no=$('orderNo').value.replace(/\s/g,'').toUpperCase();
+  const phoneLast4=$('phoneLast4').value.replace(/\D/g,'');
+  const badNo=!(/^FB\d{10}$/.test(no)||/^\d{8}$/.test(no));
+  const badPhone=!/^\d{4}$/.test(phoneLast4);
+  $('orderNo').classList.toggle('bad',badNo);
+  $('phoneLast4').classList.toggle('bad',badPhone);
+  if(badNo||badPhone){$('msg').innerHTML='<div class="msg err">Sipariş numarasını ve telefon numarasının son 4 hanesini kontrol edin.</div>';return}
+  last={orderNo:no,phoneLast4};
   busy=true; $('searchBtn').disabled=true; $('searchBtn').textContent='Aranıyor…';
   $('msg').innerHTML='<div class="msg info">Sipariş bilgileri kontrol ediliyor…</div>';
   $('result').innerHTML='<div class="skeleton"></div><div class="skeleton" style="width:70%"></div>';
   try{
-    await query(false);
-    clearInterval(timer); timer=setInterval(()=>query(true),30000);
+    clearInterval(timer);
+    const found=await query(false);
+    if(found)timer=setInterval(()=>query(true),30000);
     const u=new URL(location.href); u.searchParams.set('no',no); history.replaceState(null,'',u);
   }finally{busy=false;$('searchBtn').disabled=false;$('searchBtn').textContent='Sipariş ara'}
 });
 
 const q=new URLSearchParams(location.search);
-if(q.get('no')){$('orderNo').value=q.get('no').replace(/\D/g,'').slice(0,8); $('lookup').requestSubmit();}
+if(q.get('no')){$('orderNo').value=q.get('no').replace(/\s/g,'').slice(0,12).toUpperCase();}
 </script>
 <footer style="max-width:960px;margin:34px auto 22px;padding:20px 16px 0;border-top:1px solid rgba(0,0,0,.1);font:13px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center;color:#77636d">
 <div style="display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:center"><a href="/hakkimizda" style="color:inherit">Hakkımızda</a><a href="/iade-ve-teslimat" style="color:inherit">Teslimat ve iade şartları</a><a href="/gizlilik-sozlesmesi" style="color:inherit">Gizlilik sözleşmesi</a><a href="/mesafeli-satis-sozlesmesi" style="color:inherit">Mesafeli satış sözleşmesi</a><a href="/kvkk" style="color:inherit">KVKK</a></div>

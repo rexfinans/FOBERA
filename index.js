@@ -7,16 +7,14 @@
  * paytrCallback : PayTR'ın ödeme sonucu bildirimi. Hash doğrulanır, sipariş güncellenir.
  *
  * Kurulum:
- *   firebase functions:secrets:set PAYTR_MERCHANT_ID
- *   firebase functions:secrets:set PAYTR_MERCHANT_KEY
- *   firebase functions:secrets:set PAYTR_MERCHANT_SALT
  *   npm install   (functions klasöründe)
  *   firebase deploy --only functions
+ * PayTR bilgileri admin panelinden (Ödemeler > PayTR Bağlantısı) girilir.
+ * PayTR bilgileri yönetici panelinden kaydedilir; gateway/paytr belgesi istemci kurallarıyla kapatılmalıdır.
  * PayTR panelinde "Bildirim URL" = https://<region>-<proje>.cloudfunctions.net/paytrCallback
  * Test için ortam değişkeni PAYTR_TEST=1 (canlıda 0 / tanımsız).
  */
 const { onCall, HttpsError, onRequest } = require('firebase-functions/v2/https');
-const { defineSecret } = require('firebase-functions/params');
 const admin = require('firebase-admin');
 const crypto = require('crypto');
 
@@ -25,11 +23,7 @@ const db = admin.firestore();
 const FieldValue = admin.firestore.FieldValue;
 
 const REGION = 'europe-west1';
-const MERCHANT_ID = defineSecret('PAYTR_MERCHANT_ID');
-const MERCHANT_KEY = defineSecret('PAYTR_MERCHANT_KEY');
-const MERCHANT_SALT = defineSecret('PAYTR_MERCHANT_SALT');
 const SITE_URL = process.env.SITE_URL || 'https://foberakozmetik.com.tr';
-const TEST_MODE = process.env.PAYTR_TEST === '1' ? 1 : 0;
 
 // Beklenmeyen hatalar istemciye "internal" olarak düşmesin: gerçek nedeni (yetki, veritabanı vb.) döndür.
 const safe = (fn) => async (req) => {
@@ -44,14 +38,20 @@ const safe = (fn) => async (req) => {
 const GATEWAY_DOC = () => db.collection('gateway').doc('paytr');
 const ADMIN_EMAILS = (process.env.ADMIN_EMAILS || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
 
-// PayTR bilgileri: önce admin panelinden kaydedilen (gateway/paytr), yoksa Firebase Secret.
+// PayTR bilgileri yalnızca sunucudan erişilen gateway/paytr belgesinden okunur.
+// Firestore istemci kurallarında match /gateway/{docId} için read/write false olmalıdır.
 async function paytrCreds() {
   const s = await GATEWAY_DOC().get();
   const d = s.exists ? s.data() : {};
-  if (d.merchant_id && d.merchant_key && d.merchant_salt) {
-    return { mid: String(d.merchant_id), key: String(d.merchant_key), salt: String(d.merchant_salt), test: d.testMode === true ? 1 : 0 };
+  if (!d.merchant_id || !d.merchant_key || !d.merchant_salt) {
+    fail('PayTR bağlantısı tanımlı değil. Admin > Ödemeler > PayTR Bağlantısı bölümünden bilgileri kaydedin.');
   }
-  return { mid: MERCHANT_ID.value(), key: MERCHANT_KEY.value(), salt: MERCHANT_SALT.value(), test: TEST_MODE };
+  return {
+    mid: String(d.merchant_id),
+    key: String(d.merchant_key),
+    salt: String(d.merchant_salt),
+    test: d.testMode === true ? 1 : 0,
+  };
 }
 
 function assertAdmin(req) {
@@ -137,6 +137,8 @@ async function nextOrderNo(tx) {
 // ---------- PayTR ----------
 async function createPayTRCheckout({ orderNo, orderDocId, total, customer, ip }) {
   const basketRows = [[`FOBERA siparis ${orderNo}`.slice(0, 200), tlText(total), 1]];
+  // PayTR expects user_basket as Base64(JSON.stringify([...])).
+  const basketB64 = Buffer.from(JSON.stringify(basketRows), 'utf8').toString('base64');
   const merchantOid = 'FB' + String(orderNo).replace(/\D/g, '') + Date.now().toString(36).toUpperCase();
   const userIp = String(ip || '127.0.0.1').split(',')[0].trim();
   const email = customer.email;
@@ -166,7 +168,7 @@ async function createPayTRCheckout({ orderNo, orderDocId, total, customer, ip })
 
 // ---------- createOrder (mağaza bu fonksiyonu çağırır) ----------
 exports.createOrder = onCall(
-  { region: REGION, secrets: [MERCHANT_ID, MERCHANT_KEY, MERCHANT_SALT], cors: true },
+  { region: REGION, cors: true },
   safe(async (req) => {
     const d = req.data || {};
     const settings = await getSettings();
@@ -269,30 +271,129 @@ exports.createOrder = onCall(
 
 // ---------- PayTR bildirimi ----------
 exports.paytrCallback = onRequest(
-  { region: REGION, secrets: [MERCHANT_KEY, MERCHANT_SALT] },
+  { region: REGION },
   async (req, res) => {
     try {
       const { merchant_oid, status, total_amount, hash } = req.body || {};
+      if (!merchant_oid || !['success', 'failed'].includes(String(status))) {
+        return res.status(400).send('invalid callback');
+      }
       const c = await paytrCreds();
       const expected = hmacB64(String(merchant_oid) + c.salt + String(status) + String(total_amount), c.key);
-      if (!merchant_oid || hash !== expected) return res.status(400).send('hash mismatch');
+      const givenBuf = Buffer.from(String(hash || ''));
+      const expectedBuf = Buffer.from(expected);
+      if (givenBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(givenBuf, expectedBuf)) {
+        return res.status(400).send('hash mismatch');
+      }
+
       const q = await db.collection('orders').where('paytrOid', '==', String(merchant_oid)).limit(1).get();
       if (!q.empty) {
-        const ref = q.docs[0].ref;
+        const orderRef = q.docs[0].ref;
         const iso = new Date().toISOString();
-        if (status === 'success') {
-          await ref.set({ paid: 1, payStatus: 'Ödeme Alındı', paidAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp() }, { merge: true });
-        } else {
-          await ref.set({ payStatus: 'Ödeme Başarısız', updatedAt: FieldValue.serverTimestamp(),
-            statusHistory: FieldValue.arrayUnion({ status: 'Ödeme Başarısız', at: iso }) }, { merge: true });
-        }
+        await db.runTransaction(async (tx) => {
+          const snap = await tx.get(orderRef);
+          if (!snap.exists) return;
+          const order = snap.data();
+          // Reject signed callbacks if the amount does not match this order.
+          if (Math.round(Number(order.total || 0) * 100) !== Number(total_amount)) {
+            throw new Error('PayTR callback tutarı sipariş tutarıyla eşleşmiyor.');
+          }
+          // Once paid, a later duplicate/failure callback must not downgrade the order.
+          if (order.paid === 1) return;
+
+          if (status === 'success') {
+            tx.set(orderRef, {
+              paid: 1,
+              payStatus: 'Ödeme Alındı',
+              paidAt: FieldValue.serverTimestamp(),
+              updatedAt: FieldValue.serverTimestamp(),
+              statusHistory: FieldValue.arrayUnion({ status: 'Ödeme Alındı', at: iso }),
+            }, { merge: true });
+            return;
+          }
+
+          // Release reserved stock exactly once on a failed payment.
+          if (order.stockReserved === true) {
+            const quantities = new Map();
+            for (const item of (Array.isArray(order.items) ? order.items : [])) {
+              const pid = String(item.pid || '');
+              const qty = Number(item.q) || 0;
+              if (pid && qty > 0) quantities.set(pid, (quantities.get(pid) || 0) + qty);
+            }
+            const refs = [...quantities.keys()].map(pid => db.collection('products').doc(pid));
+            const productSnaps = refs.length ? await tx.getAll(...refs) : [];
+            productSnaps.forEach((productSnap) => {
+              if (!productSnap.exists) return;
+              const qty = quantities.get(productSnap.id) || 0;
+              tx.update(productSnap.ref, { stock: Number(productSnap.data().stock || 0) + qty });
+            });
+          }
+          tx.set(orderRef, {
+            payStatus: 'Ödeme Başarısız',
+            stockReserved: false,
+            updatedAt: FieldValue.serverTimestamp(),
+            statusHistory: FieldValue.arrayUnion({ status: 'Ödeme Başarısız', at: iso }),
+          }, { merge: true });
+        });
       }
+      // PayTR retries callbacks unless it receives HTTP 200.
       return res.status(200).send('OK');
     } catch (e) {
-      console.error(e);
+      console.error('PayTR callback hatası:', e);
       return res.status(500).send('error');
     }
   }
+);
+
+// ---------- Sipariş takibi: sipariş numarası + telefonun son 4 hanesi ----------
+// İstemci hiçbir sipariş belgesini doğrudan okuyamaz; yalnızca doğrulanan alanlar döner.
+exports.trackOrder = onCall(
+  { region: REGION, cors: true },
+  safe(async (req) => {
+    const d = req.data || {};
+    const orderNo = str(d.orderNo, 20).replace(/\s/g, '').toUpperCase();
+    const phoneLast4 = str(d.phoneLast4, 8).replace(/\D/g, '');
+    const validNo = /^FB\d{10}$/.test(orderNo) || /^\d{8}$/.test(orderNo);
+    if (!validNo || !/^\d{4}$/.test(phoneLast4)) {
+      fail('Sipariş numarasını ve telefonun son 4 hanesini kontrol edin.', 'invalid-argument');
+    }
+
+    let orderSnap = await db.collection('orders').where('no', '==', orderNo).limit(1).get();
+    let orderDoc = orderSnap.empty ? null : orderSnap.docs[0];
+    // Legacy bank-transfer orders use the 8-digit order number as their document ID.
+    if (!orderDoc && /^\d{8}$/.test(orderNo)) {
+      const legacy = await db.collection('orders').doc(orderNo).get();
+      if (legacy.exists) orderDoc = legacy;
+    }
+    if (!orderDoc) fail('Sipariş bulunamadı veya doğrulama bilgileri hatalı.', 'not-found');
+
+    const order = orderDoc.data() || {};
+    const storedPhone = String(order.phone || '').replace(/\D/g, '');
+    if (storedPhone.slice(-4) !== phoneLast4) {
+      fail('Sipariş bulunamadı veya doğrulama bilgileri hatalı.', 'permission-denied');
+    }
+
+    const trackingSnap = await db.collection('tracking').doc(orderNo).get();
+    const tracking = trackingSnap.exists ? trackingSnap.data() : {};
+    const items = Array.isArray(order.items) && order.items.length
+      ? order.items
+      : (Array.isArray(tracking.items) ? tracking.items : []);
+    const history = Array.isArray(order.statusHistory) && order.statusHistory.length
+      ? order.statusHistory
+      : (Array.isArray(tracking.statusHistory) ? tracking.statusHistory : []);
+
+    return {
+      no: order.no || orderNo,
+      st: order.st || tracking.st || 'Yeni',
+      pay: order.pay || '',
+      payStatus: order.payStatus || tracking.payStatus || '',
+      carrier: order.carrier || tracking.carrier || '',
+      track: order.track || tracking.track || '',
+      total: Number(order.total ?? tracking.total ?? 0),
+      items: items.map(item => ({ n: str(item.n || item.name || 'Ürün', 120), q: Math.max(1, Number(item.q) || 1) })),
+      statusHistory: history.map(h => ({ status: str(h.status || 'Güncellendi', 80), at: h.at || null })),
+    };
+  })
 );
 
 // ---------- Yönetici: PayTR bağlantısını admin panelinden kaydet ----------

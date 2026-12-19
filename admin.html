@@ -2351,7 +2351,7 @@ Admin.saveSlides = async function() {
 Admin.renderPayments = function() {
   const p=state.settings.payment||{};const fld=(label,id,value,ph='')=>`<div><label>${label}</label><input class="f" id="${id}" value="${esc(value||'')}" placeholder="${esc(ph)}"></div>`;
   $('content').innerHTML=`<h1>Ödeme Yönetimi</h1>
-    <div class="admin-note">Havale/EFT ve kart ödeme seçenekleri buradan yönetilir. Kart ödemesi PayTR üzerinden çalışır; kart bilgileri mağazada tutulmaz, PayTR anahtarları sunucuda (Firebase Secret) saklanır ve bu panelden girilmez.</div>
+    <div class="admin-note">Havale/EFT ve kart ödeme seçenekleri buradan yönetilir. Kart bilgileri mağazada tutulmaz. PayTR mağaza anahtarları aşağıdaki PayTR Bağlantısı alanından sunucu tarafına kaydedilir; tarayıcıya geri gönderilmez.</div>
     <div class="cd"><h3>Aktif Ödeme Yöntemleri</h3><div class="payment-admin-grid">
       <label class="toggle-line"><input type="checkbox" id="pay_bankEnabled" ${p.bankEnabled!==false?'checked':''}> Havale / EFT</label>
       
@@ -2365,7 +2365,7 @@ Admin.renderPayments = function() {
     <div class="cd"><h3>Sipariş Takip Servisi</h3><p class="admin-note">/siparis-takip sayfası, yayınlanan Firebase <b>trackOrder</b> fonksiyonunu çağırır. Ayrı URL girmeniz gerekmez. Sipariş numarası ve telefonun son 4 hanesi sunucuda doğrulanır.</p></div>
     <div class="cd"><h3>Sipariş E-posta Bildirimi</h3>${fld('Sipariş bildirimlerinin gönderileceği e-posta','pay_notifyEmail',state.settings.notifyEmail || state.settings.mail,'magaza@ornek.com')}<p class="admin-note">Cloud Functions kurulduğunda yeni sipariş ve durum değişiklikleri otomatik e-posta olarak gönderilir. SMTP kullanıcı adı/şifresi bu panele yazılmaz; Firebase Functions Secret olarak ayarlanır.</p></div>
     <div class="cd"><h3>Kart Ödeme (PayTR) Durumu</h3>
-      <p class="admin-note">Kartla ödeme için: 1) Sunucu fonksiyonları yayınlanmış olmalı (<b>createOrder</b>). 2) PayTR anahtarları Firebase Secret olarak tanımlı olmalı. 3) Yukarıdaki <b>Kart ile Ödeme</b> kutusunu işaretleyip kaydedin. Kutu işaretli değilse mağazada kart seçeneği görünmez.</p>
+      <p class="admin-note">Kartla ödeme için: 1) Firebase Functions yayınlanmış olmalı. 2) Aşağıdaki PayTR Bağlantısı bölümünden Mağaza No, Mağaza Parolası ve Gizli Anahtar kaydedilmeli. 3) PayTR panelindeki Bildirim URL doğru olmalı. 4) Yukarıdaki <b>Kart ile Ödeme</b> kutusunu işaretleyip kaydedin. Kutu işaretli değilse mağazada kart seçeneği görünmez.</p>
     </div>
     <button class="btn" onclick="Admin.savePayments()">Ödeme Ayarlarını Kaydet</button>`;
 };
