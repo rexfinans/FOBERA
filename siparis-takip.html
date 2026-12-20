@@ -108,8 +108,7 @@ button[aria-label="Kapat"],button.close-btn{display:inline-grid;place-items:cent
     <form class="form" id="lookup" novalidate>
       <div>
         <label for="orderNo">Sipariş numarası</label>
-        <input class="input" id="orderNo" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="12345678">
-<input id="phone4" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Telefonunuzun son 4 hanesi">
+        <input class="input" id="orderNo" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="8 haneli sipariş numaranız">
       </div>
       <button class="btn" id="searchBtn" type="submit">Sipariş ara</button>
     </form>
@@ -182,7 +181,7 @@ function render(o){
 async function query(silent){
   if(!last)return;
   try{
-    const data=await trackApi({orderNo:last.orderNo,phone4:last.phone4});
+    const data=await trackApi({orderNo:last.orderNo});
     $('msg').innerHTML=''; render(data);
   }catch(e){
     console.error(e);
@@ -193,12 +192,11 @@ async function query(silent){
 $('lookup').addEventListener('submit',async ev=>{
   ev.preventDefault();
   if(busy)return;
-  const no=$('orderNo').value.trim().toUpperCase();
-  const p4=($('phone4')?.value||'').replace(/\D/g,'');
-  const okNo=/^(FB\d{10}|\d{8})$/.test(no);
+  const no=($('orderNo').value||'').replace(/\D/g,'');
+  const okNo=/^\d{8}$/.test(no);
   $('orderNo').classList.toggle('bad',!okNo);
-  if(!okNo||p4.length!==4){$('msg').innerHTML='<div class="msg err">Sipariş numarası (FB… ya da 8 haneli) ve telefonunuzun son 4 hanesi gerekli.</div>';return}
-  last={orderNo:no,phone4:p4};
+  if(!okNo){$('msg').innerHTML='<div class="msg err">Lütfen 8 haneli sipariş numaranızı girin.</div>';return}
+  last={orderNo:no};
   busy=true; $('searchBtn').disabled=true; $('searchBtn').textContent='Aranıyor…';
   $('msg').innerHTML='<div class="msg info">Sipariş bilgileri kontrol ediliyor…</div>';
   $('result').innerHTML='<div class="skeleton"></div><div class="skeleton" style="width:70%"></div>';

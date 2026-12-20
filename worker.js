@@ -329,7 +329,7 @@ async function createOrder(env, d, ip) {
   const total = money(afterDisc + ship);
 
   const n = (got['counters/orders'] ? Number(got['counters/orders'].n) || 0 : 0) + 1;
-  const orderNo = `FB${new Date().getFullYear()}${String(n).padStart(6, '0')}`;
+  const orderNo = String(10000000 + n); // 8 haneli sipariş numarası
   const orderId = crypto.randomUUID().replace(/-/g, '').slice(0, 20);
   const now = new Date();
   const writes = [
@@ -429,14 +429,10 @@ async function releaseOrderReservation(env, orderPath) {
 // ---------- Sipariş takibi (müşteri) ----------
 // Sipariş no + telefonun son 4 hanesi ile doğrulanır. Kişisel bilgi döndürülmez.
 async function trackOrder(env, d) {
-  const no = str(d.orderNo, 20).toUpperCase();
-  const p4 = str(d.phone4, 4).replace(/\D/g, '');
-  if (!/^(FB\d{10}|\d{8})$/.test(no) || p4.length !== 4) fail('invalid', 'Sipariş numarası ve telefonunuzun son 4 hanesi gerekli.');
-  const notFound = () => fail('not-found', 'Bu bilgilerle sipariş bulunamadı.', 404);
+  const no = str(d.orderNo, 8);
+  if (!/^\d{8}$/.test(no)) fail('invalid', 'Lütfen 8 haneli sipariş numaranızı girin.');
   const o = await queryOrderByNo(env, no);
-  if (!o) notFound();
-  const digits = String(o.phone || '').replace(/\D/g, '');
-  if (digits.slice(-4) !== p4) notFound();
+  if (!o) fail('not-found', 'Bu sipariş numarasıyla kayıt bulunamadı.', 404);
   return {
     no: o.no, st: o.st, carrier: o.carrier || '', track: o.track || '',
     subtotal: o.subtotal, discount: o.discount, ship: o.ship, total: o.total,
@@ -444,6 +440,29 @@ async function trackOrder(env, d) {
     items: (o.items || []).map(i => ({ n: i.n, sh: i.sh, q: i.q, p: i.p })),
     statusHistory: o.statusHistory || [], createdAt: o.createdAt || null,
   };
+}
+
+// Süresi dolan kart siparişlerinin stok ve kupon rezervasyonunu iade et (cron).
+async function releaseStaleCardOrders(env) {
+  const j = await fsCall(env, `${fsBase(env)}:runQuery`, {
+    structuredQuery: {
+      from: [{ collectionId: 'orders' }],
+      where: { compositeFilter: { op: 'AND', filters: [
+        { fieldFilter: { field: { fieldPath: 'payStatus' }, op: 'EQUAL', value: { stringValue: 'Ödeme Bekleniyor' } } },
+        { fieldFilter: { field: { fieldPath: 'stockReserved' }, op: 'EQUAL', value: { booleanValue: true } } },
+      ] } },
+      limit: 50,
+    },
+  });
+  const cutoff = Date.now() - 30 * 60 * 1000;
+  for (const row of (j || [])) {
+    if (!row.document) continue;
+    const path = row.document.name.split('/documents/')[1];
+    const f = decFields(row.document.fields);
+    const created = Date.parse(f.createdAt || '');
+    if (!created || created > cutoff) continue;
+    await releaseOrderReservation(env, path);
+  }
 }
 
 // ---------- Yönetici ----------
@@ -488,6 +507,9 @@ async function paytrStatus(env) {
 
 // ---------- Giriş noktası ----------
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(releaseStaleCardOrders(env));
+  },
   async fetch(request, env) {
     const origin = request.headers.get('Origin') || '';
     const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);

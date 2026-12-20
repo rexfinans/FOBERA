@@ -1,6 +1,10 @@
 <!DOCTYPE html>
 <html lang="tr">
 <head>
+<link rel="preconnect" href="https://www.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="fobera-hero.webp" fetchpriority="high">
 <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -1089,6 +1093,14 @@ button.x,button.qx,button.lb-x,button.ch-x{font-size:23px}
 @media (max-width:1000px){.fx-ft .fg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:560px){.fx-ft .fg{grid-template-columns:1fr;gap:26px}}
 </style>
+<style id="v3-instant">
+.sk-card{background:#fff;border:1px solid #efe6ea;border-radius:14px;overflow:hidden}
+.sk-img{aspect-ratio:1/1;background:linear-gradient(90deg,#f6eef2 25%,#fbf7f9 50%,#f6eef2 75%);background-size:200% 100%;animation:skshine 1.2s infinite}
+.sk-line{height:12px;margin:12px 12px 0;border-radius:6px;background:#f3e9ee}
+.sk-line.short{width:55%;margin-bottom:14px}
+@keyframes skshine{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.hero-image{max-width:100%;height:auto}
+</style>
 </head>
 <body>
 <noscript><h1>FOBERA Kozmetik</h1><p>Makyaj, cilt bakımı ve parfüm ürünleri. Alışveriş için lütfen JavaScript'i etkinleştirin.</p></noscript>
@@ -1101,7 +1113,7 @@ button.x,button.qx,button.lb-x,button.ch-x{font-size:23px}
   <button class="sbar" onclick="UI.open('search')"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4a7 7 0 100 14 7 7 0 000-14M16 16l5 5"/></svg><span>Ürün, marka veya kategori ara</span></button>
 </header>
 
-<section class="hero" id="heroSlider" aria-label="Öne çıkan kampanyalar"></section>
+<section class="hero" id="heroSlider" aria-label="Öne çıkan kampanyalar"><div class="hero-shell"><article class="hero-slide is-active" data-hero="0"><img class="hero-image" src="fobera-hero.webp" alt="FOBERA güzellik kampanyası" width="1200" height="600" fetchpriority="high"><div class="hero-copy"><span class="hero-kicker">FOBERA BEAUTY · YENİ SEZON</span><h1>Güzelliğinize zarif bir dokunuş</h1><p>Makyaj ve cilt bakımında sevdiğiniz ürünleri FOBERA ile keşfedin.</p><button class="btn gold" onclick="UI.scrollTo('chips')">Koleksiyonu Keşfet →</button></div></article></div></section>
 
 <section class="category-wrap" aria-label="Ürün kategorileri">
   <h2 class="ct-title">Kategoriler</h2>
@@ -1129,7 +1141,7 @@ button.x,button.qx,button.lb-x,button.ch-x{font-size:23px}
   </select>
   <label><input type="checkbox" id="stokChk" onchange="UI.setInStock(this.checked)"> Sadece stoktakiler</label>
 </div>
-<div class="grid" id="grid"><div style="grid-column:1/-1;padding:40px 0"><div class="spinner"></div></div></div>
+<div class="grid" id="grid"><div class="sk-card"><div class="sk-img"></div><div class="sk-line"></div><div class="sk-line short"></div></div><div class="sk-card"><div class="sk-img"></div><div class="sk-line"></div><div class="sk-line short"></div></div><div class="sk-card"><div class="sk-img"></div><div class="sk-line"></div><div class="sk-line short"></div></div><div class="sk-card"><div class="sk-img"></div><div class="sk-line"></div><div class="sk-line short"></div></div></div>
 <div id="loadMore"></div>
 <div id="rv"></div>
 <div id="trust" class="trust"></div>
@@ -2132,6 +2144,7 @@ function init() {
   }catch(e){}
   // Ürün snapshot'ı gelmeden cart'ı filtreleme; Firebase yüklenene kadar kayıtlı sepeti koru.
   updateBadges();
+  try{ renderHero(); }catch(e){}
   renderTopbar();
   UI.drawChips();
   renderMenu();
@@ -2612,8 +2625,6 @@ function paintMenu(){
     const svg=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${P[k]||P.tag}</svg>`;
     const li=(icon,label,fn,cnt)=>`<li><button onclick="${fn}"><span class="sm-ic">${svg(icon)}</span><span class="sm-t">${label}</span>${cnt!=null?`<em>${cnt}</em>`:''}<u>›</u></button></li>`;
     el.innerHTML=`<div class="sm-head">${FO_LOGO()}<div><b>FOBERA</b><small>Kozmetik ve güzellik</small></div></div>
-      <div class="sm-sec">Kategoriler</div>
-      <ul class="sm-list">${cats().map(c=>li('tag',esc(c),`UI.setCat(${jq(c)})`,L.filter(p=>p.cat===c).length)).join('')}</ul>
       <div class="sm-sec">Hızlı erişim</div>
       <ul class="sm-list">
         ${li('spark','Kampanyalar',"UI.setCat('Kampanyalar')")}

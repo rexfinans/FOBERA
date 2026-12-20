@@ -211,6 +211,16 @@ body{font-size:13px;color:var(--text)}header{padding:8px 12px}.brand{font:700 15
 button[aria-label="Kapat"],button.close-btn,button.modal-close{display:inline-grid;place-items:center;line-height:1!important;padding:0!important;font-family:Arial,sans-serif!important;font-weight:400!important;transform:none!important}
 @media(max-width:560px){.wrap{min-width:0}.layout,.stack,.card{min-width:0;max-width:100%}.line{grid-template-columns:48px minmax(0,1fr) auto;gap:8px}.lprice{font-size:12px;white-space:normal;text-align:right}}
 </style>
+<style id="v2-checkout-contrast">
+#custCarrier,#custPay{font-size:16px;font-weight:700;color:#2b2328;background:#fff;border:2px solid #c9a3b4;border-radius:12px;padding:13px 14px;min-height:50px}
+#custCarrier:focus,#custPay:focus{outline:none;border-color:#d94f83;box-shadow:0 0 0 3px rgba(217,79,131,.18)}
+#custCarrier option,#custPay option{color:#2b2328;font-weight:600}
+.pay-option{border:2px solid #c9a3b4;background:#fff;padding:16px;border-radius:14px}
+.pay-option:has(input:checked){border-color:#d94f83;background:#fff0f6;box-shadow:0 0 0 3px rgba(217,79,131,.15)}
+.pay-option b{font-size:16px;color:#2b2328}
+.pay-option small{font-size:13px;color:#4a4147}
+#paymentInfo{color:#2b2328;font-size:14px;font-weight:600;margin-top:10px}
+</style>
 </head>
 <body>
 

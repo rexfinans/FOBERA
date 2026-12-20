@@ -1,3 +1,10 @@
-name = "fobera"
+name = "fobera-paytr"
 main = "worker.js"
 compatibility_date = "2024-09-01"
+
+[observability.logs]
+enabled = true
+invocation_logs = true
+
+[triggers]
+crons = ["*/15 * * * *"]
