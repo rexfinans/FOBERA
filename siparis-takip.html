@@ -125,7 +125,7 @@ import {getFirestore,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.12.
 
 const app=initializeApp({apiKey:'AIzaSyBuzB8PaY5dWiLLprsu1e_vksffyn2HBns',authDomain:'fobera-e5dba.firebaseapp.com',projectId:'fobera-e5dba',storageBucket:'fobera-e5dba.firebasestorage.app',messagingSenderId:'345714911283',appId:'1:345714911283:web:79b4a363c63f3cd03b1b46'});
 const fdb=getFirestore(app);
-const API_BASE='https://fobera.velatyasar76.workers.dev';
+const API_BASE='https://fobera-paytr.velatyasar76.workers.dev';
 async function trackApi(payload){
   const res=await fetch(API_BASE+'/trackOrder',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
   const j=await res.json().catch(()=>({}));
