@@ -927,7 +927,7 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 const storage = getStorage(app);
-const API_BASE = 'https://fobera-paytr.velatyasar76.workers.dev';
+const API_BASE = 'https://foberadestek.foberakozmetik.com.tr';
 async function workerCall(method, path, body){
   const token = await auth.currentUser.getIdToken();
   const res = await fetch(API_BASE + path, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: body ? JSON.stringify(body) : undefined });

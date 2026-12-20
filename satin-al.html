@@ -248,7 +248,7 @@ import {getFirestore,collection,doc,onSnapshot,writeBatch,serverTimestamp} from 
 
 const firebaseConfig={apiKey:'AIzaSyBuzB8PaY5dWiLLprsu1e_vksffyn2HBns',authDomain:'fobera-e5dba.firebaseapp.com',projectId:'fobera-e5dba',storageBucket:'fobera-e5dba.firebasestorage.app',messagingSenderId:'345714911283',appId:'1:345714911283:web:79b4a363c63f3cd03b1b46'};
 const app=initializeApp(firebaseConfig), db=getFirestore(app);
-const API_BASE='https://fobera-paytr.velatyasar76.workers.dev';
+const API_BASE='https://foberadestek.foberakozmetik.com.tr';
 async function workerPost(path, body){
   const res=await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})});
   const j=await res.json().catch(()=>({}));
