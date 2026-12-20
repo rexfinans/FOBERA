@@ -261,7 +261,10 @@ async function payLink(env, { orderNo, orderDocId, total, customer, ip }) {
   const r = await fetch('https://www.paytr.com/odeme/api/get-token', {
     method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form,
   });
-  const j = await r.json();
+  const raw = await r.text();
+  let j;
+  try { j = JSON.parse(raw); }
+  catch (e) { throw new Error('PayTR beklenmeyen cevap verdi: ' + raw.slice(0, 160)); }
   if (j.status !== 'success' || !j.token) throw new Error('PayTR: ' + (j.reason || 'ödeme oturumu açılamadı'));
   await commit(env, [updWrite(env, `orders/${orderDocId}`, { paytrOid: merchantOid, payStatus: 'Ödeme Bekleniyor' }, ['paytrOid', 'payStatus'])]);
   return `https://www.paytr.com/odeme/guvenli/${j.token}`;
