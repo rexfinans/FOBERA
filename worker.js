@@ -263,7 +263,7 @@ async function payLink(env, { orderNo, orderDocId, total, customer, ip }) {
   });
   const j = await r.json();
   if (j.status !== 'success' || !j.token) throw new Error('PayTR: ' + (j.reason || 'ödeme oturumu açılamadı'));
-  await commit(env, [updWrite(env, `orders/${orderDocId}`, { paytrOid: merchantOid, paymentStatus: 'Ödeme Bekleniyor' }, ['paytrOid', 'paymentStatus'])]);
+  await commit(env, [updWrite(env, `orders/${orderDocId}`, { paytrOid: merchantOid, payStatus: 'Ödeme Bekleniyor' }, ['paytrOid', 'payStatus'])]);
   return `https://www.paytr.com/odeme/guvenli/${j.token}`;
 }
 
@@ -356,6 +356,7 @@ async function createOrder(env, d, ip) {
       checkoutUrl = await payLink(env, { orderNo, orderDocId: orderId, total, customer: cust, ip });
     } catch (e) {
       console.error('PayTR hatası', orderNo, e.message);
+      await releaseOrderReservation(env, `orders/${orderId}`);
       return { orderNo, checkoutUrl: null, paymentError: true,
         paymentMessage: 'Ödeme sayfası açılamadı. Siparişiniz kaydedildi; lütfen havale/EFT ile tamamlayın veya bizimle iletişime geçin.' };
     }
@@ -366,19 +367,60 @@ async function createOrder(env, d, ip) {
 async function paytrCallback(env, form) {
   const merchantOid = form.get('merchant_oid'), status = form.get('status');
   const total = form.get('total_amount'), hash = form.get('hash');
-  if (!merchantOid) return new Response('bad', { status: 400 });
+  if (!merchantOid || !total || !hash || !['success', 'failed'].includes(status)) {
+    return new Response('bad', { status: 400 });
+  }
   const c = await paytrCreds(env);
   const expected = await hmacB64(String(merchantOid) + c.salt + String(status) + String(total), c.key);
   if (hash !== expected) return new Response('hash mismatch', { status: 400 });
+
   const o = await queryOrderByPaytrOid(env, String(merchantOid));
-  if (o) {
-    const now = new Date();
-    const fields = status === 'success'
-      ? { paid: 1, payStatus: 'Ödeme Alındı', paidAt: now, updatedAt: now }
-      : { payStatus: 'Ödeme Başarısız', updatedAt: now };
-    await commit(env, [updWrite(env, o.path, fields, Object.keys(fields))]);
+  if (!o) return new Response('OK', { status: 200 });
+  // Tutar eşleşmesi: PayTR kuruş gönderir, sipariş toplamı TL.
+  if (String(Math.round(Number(o.total) * 100)) !== String(Number(total))) {
+    return new Response('amount mismatch', { status: 400 });
+  }
+  // Ödenmiş sipariş tekrar bildirimle bozulmaz.
+  if (Number(o.paid) === 1) return new Response('OK', { status: 200 });
+
+  const now = new Date();
+  if (status === 'success') {
+    await commit(env, [updWrite(env, o.path, {
+      paid: 1, stockReserved: false, payStatus: 'Ödeme Alındı', paidAt: now, updatedAt: now,
+    }, ['paid', 'stockReserved', 'payStatus', 'paidAt', 'updatedAt'])]);
+  } else {
+    await releaseOrderReservation(env, o.path);
   }
   return new Response('OK', { status: 200 });
+}
+
+// Başarısız ödemede stok ve kupon rezervasyonunu yalnızca bir kez iade et.
+async function releaseOrderReservation(env, orderPath) {
+  const tx = await beginTx(env);
+  const current = await batchGet(env, [orderPath], tx);
+  const order = current[orderPath];
+  if (!order || Number(order.paid) === 1) return;
+  const need = new Map();
+  for (const item of (Array.isArray(order.items) ? order.items : [])) {
+    const pid = String(item.pid || ''), q = Math.max(0, Number(item.q) || 0);
+    if (pid && q) need.set(pid, (need.get(pid) || 0) + q);
+  }
+  const products = need.size ? await batchGet(env, [...need.keys()].map(p => `products/${p}`), tx) : {};
+  const writes = [];
+  if (order.stockReserved === true) {
+    for (const [pid, q] of need) {
+      const prod = products[`products/${pid}`];
+      if (prod) writes.push(updWrite(env, `products/${pid}`, { stock: (Number(prod.stock) || 0) + q }, ['stock']));
+    }
+    if (order.coupon) {
+      const k = await queryCoupon(env, String(order.coupon), tx);
+      if (k) writes.push(updWrite(env, k.path, { used: Math.max(0, (Number(k.used) || 0) - 1) }, ['used']));
+    }
+  }
+  writes.push(updWrite(env, orderPath, {
+    stockReserved: false, payStatus: 'Ödeme Başarısız', updatedAt: new Date(),
+  }, ['stockReserved', 'payStatus', 'updatedAt']));
+  await commit(env, writes, tx);
 }
 
 // ---------- Sipariş takibi (müşteri) ----------
