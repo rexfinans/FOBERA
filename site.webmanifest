@@ -1,11 +1,11 @@
 {
-  "name": "FOBERA",
-  "short_name": "FOBERA",
+  "name": "Fobera Kozmetik",
+  "short_name": "Fobera",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#26262b",
-  "theme_color": "#26262b",
+  "background_color": "#fbe3ec",
+  "theme_color": "#d6548c",
   "icons": [
     {
       "src": "/icon-192.png",

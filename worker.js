@@ -256,7 +256,7 @@ async function payLink(env, { orderNo, orderDocId, total, customer, ip }) {
     user_name: customer.name.slice(0, 60), user_address: customer.address.slice(0, 400),
     user_phone: customer.phone.slice(-11) || '05000000000',
     merchant_ok_url: `${env.SITE_URL}/?odeme=basarili`, merchant_fail_url: `${env.SITE_URL}/?odeme=basarisiz`,
-    timeout_limit: '30', currency: 'TL', test_mode: String(c.test), lang: 'tr',
+    timeout_limit: '60', currency: 'TL', test_mode: String(c.test), lang: 'tr',
   });
   const r = await fetch('https://www.paytr.com/odeme/api/get-token', {
     method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: form,
@@ -268,6 +268,27 @@ async function payLink(env, { orderNo, orderDocId, total, customer, ip }) {
   if (j.status !== 'success' || !j.token) throw new Error('PayTR: ' + (j.reason || 'ödeme oturumu açılamadı'));
   await commit(env, [updWrite(env, `orders/${orderDocId}`, { paytrOid: merchantOid, payStatus: 'Ödeme Bekleniyor' }, ['paytrOid', 'payStatus'])]);
   return `https://www.paytr.com/odeme/guvenli/${j.token}`;
+}
+
+
+// Sipariş bildirimi e-postası (Resend). RESEND_API_KEY tanımlı değilse sessizce atlanır.
+async function notifyOrder(env, o) {
+  if (!env.RESEND_API_KEY) return;
+  const to = env.NOTIFY_EMAIL || 'fobera.destek@gmail.com';
+  const rows = (o.items || []).map(i => `<tr><td>${i.n}${i.sh && i.sh !== 'Standart' ? ' - ' + i.sh : ''}</td><td>${i.q}</td><td>${tlText(i.p)} ₺</td></tr>`).join('');
+  const html = `<h2>Yeni sipariş: ${o.no}</h2>
+<p><b>Ödeme:</b> ${o.pay} (${o.payStatus || ''})</p>
+<p><b>Müşteri:</b> ${o.cust || ''} · ${o.phone || ''} · ${o.email || ''}</p>
+<p><b>Adres:</b> ${o.addr || ''}, ${o.district || ''}/${o.city || ''}</p>
+<table border="1" cellpadding="6" cellspacing="0"><tr><th>Ürün</th><th>Adet</th><th>Birim</th></tr>${rows}</table>
+<p><b>Ara toplam:</b> ${tlText(o.subtotal)} ₺ · <b>İndirim:</b> ${tlText(o.discount)} ₺ · <b>Kargo:</b> ${tlText(o.ship)} ₺ · <b>Toplam:</b> ${tlText(o.total)} ₺</p>`;
+  try {
+    await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: env.MAIL_FROM || 'FOBERA <onboarding@resend.dev>', to: [to], subject: `Yeni sipariş ${o.no} · ${tlText(o.total)} ₺`, html }),
+    });
+  } catch (e) { console.error('E-posta gönderilemedi', e.message); }
 }
 
 // ---------- Sipariş ----------
@@ -353,6 +374,9 @@ async function createOrder(env, d, ip) {
   if (couponPath) writes.push(updWrite(env, couponPath, { used: couponUsed + 1 }, ['used']));
   await commit(env, writes, tx);
 
+  if (payment === PAY_BANK) {
+    await notifyOrder(env, { no: orderNo, pay: payment, payStatus: 'Havale Bekleniyor', cust: cust.name, phone: cust.phone, email: cust.email, addr: cust.address, city: cust.city, district: cust.district, items: lines, subtotal, discount, ship, total });
+  }
   let checkoutUrl = null;
   if (payment === PAY_CARD) {
     try {
@@ -391,6 +415,7 @@ async function paytrCallback(env, form) {
     await commit(env, [updWrite(env, o.path, {
       paid: 1, stockReserved: false, payStatus: 'Ödeme Alındı', paidAt: now, updatedAt: now,
     }, ['paid', 'stockReserved', 'payStatus', 'paidAt', 'updatedAt'])]);
+    await notifyOrder(env, { ...o, payStatus: 'Ödeme Alındı' });
   } else {
     await releaseOrderReservation(env, o.path);
   }
@@ -465,6 +490,43 @@ async function releaseStaleCardOrders(env) {
   }
 }
 
+// ---------- Müşteri: kendi siparişleri ----------
+// Giriş yapan, e-postası doğrulanmış müşterinin siparişleri (sadece kendi e-postasıyla eşleşenler).
+async function verifyCustomer(env, request) {
+  const h = request.headers.get('Authorization') || '';
+  const idToken = h.startsWith('Bearer ') ? h.slice(7) : '';
+  if (!idToken) fail('unauthenticated', 'Giriş gerekli.', 401);
+  const r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${env.FIREBASE_API_KEY}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ idToken }),
+  });
+  const j = await r.json().catch(() => ({}));
+  const u = j.users?.[0];
+  if (!u || !u.email) fail('unauthenticated', 'Giriş gerekli.', 401);
+  if (!u.emailVerified) fail('permission-denied', 'Siparişlerinizi görmek için e-posta adresinizi doğrulayın.', 403);
+  return String(u.email).toLowerCase();
+}
+
+async function myOrders(env, request) {
+  const email = await verifyCustomer(env, request);
+  const j = await fsCall(env, `${fsBase(env)}:runQuery`, {
+    structuredQuery: {
+      from: [{ collectionId: 'orders' }],
+      where: { fieldFilter: { field: { fieldPath: 'email' }, op: 'EQUAL', value: { stringValue: email } } },
+      limit: 50,
+    },
+  });
+  const orders = (j || []).filter(x => x.document).map(x => {
+    const f = decFields(x.document.fields);
+    return {
+      no: f.no, st: f.st, payStatus: f.payStatus, total: f.total,
+      track: f.track || '', carrier: f.carrier || '',
+      items: (f.items || []).map(i => ({ n: i.n, q: i.q })),
+      createdAt: f.createdAt || '',
+    };
+  });
+  return { orders };
+}
+
 // ---------- Yönetici ----------
 async function requireAdmin(env, request) {
   const h = request.headers.get('Authorization') || '';
@@ -524,6 +586,9 @@ export default {
       if (request.method === 'POST' && url.pathname === '/trackOrder') {
         const d = await request.json().catch(() => fail('invalid', 'Geçersiz istek.'));
         return json(await trackOrder(env, d), 200, cors);
+      }
+      if (request.method === 'POST' && url.pathname === '/myOrders') {
+        return json(await myOrders(env, request), 200, cors);
       }
       if (request.method === 'POST' && url.pathname === '/paytrCallback') {
         return paytrCallback(env, new URLSearchParams(await request.text()));

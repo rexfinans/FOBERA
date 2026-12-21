@@ -153,7 +153,8 @@ Sitemap: ${SITE}/sitemap.xml
 
 async function loadProducts() {
   const admin = require('firebase-admin');
-  if (!admin.apps.length) admin.initializeApp();
+  // Cloud Shell'de Google hesabınızla çalışır (gizli anahtar gerekmez).
+  if (!admin.apps.length) admin.initializeApp({ projectId: 'fobera-e5dba' });
   const snap = await admin.firestore().collection('products').get();
   return snap.docs.map(d => ({ id: d.id, ...d.data() }));
 }

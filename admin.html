@@ -946,12 +946,7 @@ async function upImg(dataUrl, path) {
   await uploadString(r, dataUrl, 'data_url', { contentType: type, cacheControl: 'public,max-age=31536000' });
   return getDownloadURL(r);
 }
-async function imgsToUrls(obj, pid) {
-  if (!Array.isArray(obj?.img) || !obj.img.some(isDataUrl)) return obj;
-  const out = []; let i = 0;
-  for (const s of obj.img) out.push(isDataUrl(s) ? await upImg(s, `products/${pid}/${Date.now()}-${i++}.webp`) : s);
-  return { ...obj, img: out };
-}
+async function imgsToUrls(obj, pid) { return obj; } // görseller ürün belgesinde saklanır (Storage kullanılmıyor)
 const addDoc = async (ref, data) => {
   if (ref.path === 'products') data = await imgsToUrls(data, 'new-' + Math.random().toString(36).slice(2, 9));
   return _addDoc(ref, data);
@@ -1015,7 +1010,7 @@ async function processImage(file, opts = {}) {
     i.onerror = () => rej(new Error('Görsel açılamadı'));
     i.src = dataUrl;
   });
-  const LIMIT = 105000; // base64 karakter — 8 görsel toplamda Firestore 1 MB belge sınırının altında kalsın
+  const LIMIT = 55000; // base64 karakter — 8 görsel toplamda Firestore 1 MB belge sınırının altında kalsın
   const maxSide = Math.max(img.width, img.height);
 
   const drawAt = (w, h) => {
@@ -1421,7 +1416,6 @@ Admin.renderProds = function() {
       </select>
       <button class="btn ai-btn" onclick="Admin.openProductEditor()">✨ Yeni Ürün</button>
       <button class="btn o" onclick="Admin.openBulk()">Toplu İndirim</button>
-      <button class="btn o" onclick="Admin.migrateImages()">Görselleri Storage'a taşı</button>
     </div>
     <div class="cd pl-wrap">
       <div class="pl-count">${L.length} ürün</div>
@@ -1584,7 +1578,7 @@ Admin.openProductEditor = function(id) {
     <h4 style="margin:20px 0 8px;color:var(--gd);font-size:13px">Görseller (ilk görsel kapak)</h4>
     <div class="imgs" id="imgList"></div>
      <button type="button" class="btn o sm" style="margin:2px 0 10px" onclick="Admin.clearImgs()">Tüm görselleri sil</button>
-     <label class="file-in">📷 Görsel Yükle (max 8)
+     <label class="file-in">📷 Görsel Yükle (en fazla 15)
       <input type="file" accept="image/*" multiple style="display:none" onchange="Admin.uploadImgs(this)">
     </label>
     <div id="imgInfo" class="img-info"></div>
@@ -3495,23 +3489,7 @@ addEventListener('popstate',e=>{
 Admin.renderTabs();Admin.render();hh();
 })();
 
-/* Mevcut base64 görselleri Storage'a taşır (bir kerelik) */
-Admin.migrateImages = async function () {
-  const todo = state.products.filter(p => (p.img || []).some(isDataUrl));
-  if (!todo.length) return toast('Taşınacak görsel yok. Hepsi zaten Storage\'da.', 'ok');
-  if (!confirm(todo.length + ' üründeki görseller Storage\'a taşınacak. Devam edilsin mi?')) return;
-  let done = 0;
-  for (const p of todo) {
-    try {
-      const img = [];
-      let i = 0;
-      for (const s of p.img) img.push(isDataUrl(s) ? await upImg(s, `products/${p.id}/${Date.now()}-${i++}.webp`) : s);
-      await _updateDoc(doc(db, 'products', p.id), { img });
-      done++;
-    } catch (e) { console.error(p.id, e); }
-  }
-  toast(done + '/' + todo.length + ' ürün görseli taşındı', done === todo.length ? 'ok' : 'err');
-};
+
 
 /* ---------- PayTR bağlantısı (admin panelinden) ---------- */
 Admin.paytrCardHTML = function () {
