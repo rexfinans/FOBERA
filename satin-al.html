@@ -648,11 +648,20 @@ onSnapshot(collection(db,'products'),snap=>{
 
 window.showPaytrFrame=function(url){
   const old=document.getElementById('paytrBox'); if(old) old.remove();
-  const box=document.createElement('div');
+  const host=document.querySelector('main')||document.querySelector('.wrap')||document.body;
+  const box=document.createElement('section');
   box.id='paytrBox';
-  box.style.cssText='position:fixed;inset:0;background:#fff;z-index:9999;overflow:auto;padding:12px';
-  box.innerHTML='<div style="max-width:520px;margin:0 auto"><p style="font:600 15px system-ui;color:#2b2328;margin:8px 0 12px">Kart bilgilerinizi aşağıdaki güvenli ödeme ekranına girin.</p><iframe src="'+url+'" id="paytriframe" frameborder="0" scrolling="yes" allow="payment" style="width:100%;height:760px;border:0"></iframe></div>';
-  document.body.appendChild(box);
+  box.setAttribute('aria-label','Kart ile ödeme');
+  box.innerHTML=
+    '<div style="max-width:560px;margin:18px auto;background:#ffffff;border:1px solid #e6d4dd;border-radius:18px;box-shadow:0 12px 30px rgba(74,37,56,.10);overflow:hidden;font-family:inherit">'+
+      '<div style="padding:16px 18px;border-bottom:1px solid #f1e6eb;background:#fff7fa">'+
+        '<div style="font-weight:800;font-size:17px;color:#2b2328">Kart ile güvenli ödeme</div>'+
+        '<div style="font-size:13px;color:#5b4f57;margin-top:4px">Kart bilgileriniz bu sitede tutulmaz; ödeme güvenli ödeme kuruluşunda alınır.</div>'+
+      '</div>'+
+      '<iframe src="'+url+'" id="paytriframe" frameborder="0" scrolling="yes" allow="payment" style="display:block;width:100%;height:680px;border:0;background:#fff"></iframe>'+
+    '</div>';
+  host.prepend(box);
+  box.scrollIntoView({behavior:'smooth',block:'start'});
 };
 </script>
 <script>
