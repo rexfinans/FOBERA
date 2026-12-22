@@ -272,8 +272,33 @@ async function payLink(env, { orderNo, orderDocId, total, customer, ip }) {
 
 
 // Sipariş bildirimi e-postası (Resend). RESEND_API_KEY tanımlı değilse sessizce atlanır.
+async function sendMail(env, to, subject, html) {
+  if (!env.RESEND_API_KEY) { console.warn('RESEND_API_KEY tanımlı değil, e-posta gönderilmedi'); return; }
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: env.MAIL_FROM || 'FOBERA <onboarding@resend.dev>', to: [to], subject, html }),
+    });
+    if (!r.ok) console.error('E-posta reddedildi', r.status, await r.text());
+  } catch (e) { console.error('E-posta gönderilemedi', e.message); }
+}
+
+// Müşteriye sipariş özeti (fatura niteliğinde değil; resmi e-fatura ayrıca düzenlenir)
+async function notifyCustomer(env, o) {
+  if (!o.email) return;
+  const rows = (o.items || []).map(i => `<tr><td>${i.n}${i.sh && i.sh !== 'Standart' ? ' - ' + i.sh : ''}</td><td>${i.q}</td><td>${tlText(i.p)} ₺</td></tr>`).join('');
+  const html = `<h2>Siparişiniz alındı: ${o.no}</h2>
+<p>Merhaba ${o.cust || ''}, siparişiniz için teşekkür ederiz.</p>
+<table border="1" cellpadding="6" cellspacing="0"><tr><th>Ürün</th><th>Adet</th><th>Birim</th></tr>${rows}</table>
+<p><b>Ara toplam:</b> ${tlText(o.subtotal)} ₺ · <b>İndirim:</b> ${tlText(o.discount)} ₺ · <b>Kargo:</b> ${tlText(o.ship)} ₺ · <b>Toplam:</b> ${tlText(o.total)} ₺</p>
+<p><b>Ödeme:</b> ${o.pay} (${o.payStatus || ''})</p>
+<p>Sipariş durumunu sipariş numaranız (${o.no}) ile sipariş takip sayfamızdan öğrenebilirsiniz.</p>
+<p>FOBERA Kozmetik</p>`;
+  await sendMail(env, o.email, `Siparişiniz alındı · ${o.no}`, html);
+}
+
 async function notifyOrder(env, o) {
-  if (!env.RESEND_API_KEY) return;
   const to = env.NOTIFY_EMAIL || 'fobera.destek@gmail.com';
   const rows = (o.items || []).map(i => `<tr><td>${i.n}${i.sh && i.sh !== 'Standart' ? ' - ' + i.sh : ''}</td><td>${i.q}</td><td>${tlText(i.p)} ₺</td></tr>`).join('');
   const html = `<h2>Yeni sipariş: ${o.no}</h2>
@@ -282,13 +307,7 @@ async function notifyOrder(env, o) {
 <p><b>Adres:</b> ${o.addr || ''}, ${o.district || ''}/${o.city || ''}</p>
 <table border="1" cellpadding="6" cellspacing="0"><tr><th>Ürün</th><th>Adet</th><th>Birim</th></tr>${rows}</table>
 <p><b>Ara toplam:</b> ${tlText(o.subtotal)} ₺ · <b>İndirim:</b> ${tlText(o.discount)} ₺ · <b>Kargo:</b> ${tlText(o.ship)} ₺ · <b>Toplam:</b> ${tlText(o.total)} ₺</p>`;
-  try {
-    await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: 'Bearer ' + env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: env.MAIL_FROM || 'FOBERA <onboarding@resend.dev>', to: [to], subject: `Yeni sipariş ${o.no} · ${tlText(o.total)} ₺`, html }),
-    });
-  } catch (e) { console.error('E-posta gönderilemedi', e.message); }
+  await sendMail(env, to, `Yeni sipariş ${o.no} · ${tlText(o.total)} ₺`, html);
 }
 
 // ---------- Sipariş ----------
@@ -374,9 +393,10 @@ async function createOrder(env, d, ip) {
   if (couponPath) writes.push(updWrite(env, couponPath, { used: couponUsed + 1 }, ['used']));
   await commit(env, writes, tx);
 
-  if (payment === PAY_BANK) {
-    await notifyOrder(env, { no: orderNo, pay: payment, payStatus: 'Havale Bekleniyor', cust: cust.name, phone: cust.phone, email: cust.email, addr: cust.address, city: cust.city, district: cust.district, items: lines, subtotal, discount, ship, total });
-  }
+  const orderMail = { no: orderNo, pay: payment, payStatus: payment === PAY_BANK ? 'Havale Bekleniyor' : 'Ödeme Bekleniyor', cust: cust.name, phone: cust.phone, email: cust.email, addr: cust.address, city: cust.city, district: cust.district, items: lines, subtotal, discount, ship, total };
+  // Yönetici her yeni siparişi (kart denemeleri dahil) görür; müşteri havalede hemen, kartta ödeme onayında özet alır.
+  await notifyOrder(env, orderMail);
+  if (payment === PAY_BANK) await notifyCustomer(env, orderMail);
   let checkoutUrl = null;
   if (payment === PAY_CARD) {
     try {
@@ -416,6 +436,7 @@ async function paytrCallback(env, form) {
       paid: 1, stockReserved: false, payStatus: 'Ödeme Alındı', paidAt: now, updatedAt: now,
     }, ['paid', 'stockReserved', 'payStatus', 'paidAt', 'updatedAt'])]);
     await notifyOrder(env, { ...o, payStatus: 'Ödeme Alındı' });
+    await notifyCustomer(env, { ...o, payStatus: 'Ödeme Alındı' });
   } else {
     await releaseOrderReservation(env, o.path);
   }
