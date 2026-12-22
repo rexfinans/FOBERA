@@ -252,10 +252,10 @@ async function payLink(env, { orderNo, orderDocId, total, customer, ip }) {
   const token = await hmacB64(c.mid + userIp + merchantOid + customer.email + amount + basketB64 + '0' + '0' + 'TL' + c.test + c.salt, c.key);
   const form = new URLSearchParams({
     merchant_id: c.mid, user_ip: userIp, merchant_oid: merchantOid, email: customer.email, payment_amount: amount,
-    paytr_token: token, user_basket: basketB64, debug_on: '0', no_installment: '0', max_installment: '0',
+    paytr_token: token, user_basket: basketB64, debug_on: '1', no_installment: '0', max_installment: '0',
     user_name: customer.name.slice(0, 60), user_address: customer.address.slice(0, 400),
     user_phone: customer.phone.slice(-11) || '05000000000',
-    merchant_ok_url: `${env.SITE_URL}/?odeme=basarili`, merchant_fail_url: `${env.SITE_URL}/?odeme=basarisiz`,
+    merchant_ok_url: `${env.SITE_URL}/satin-al?odeme=basarili`, merchant_fail_url: `${env.SITE_URL}/satin-al?odeme=basarisiz`,
     timeout_limit: '60', currency: 'TL', test_mode: String(c.test), lang: 'tr',
   });
   const r = await fetch('https://www.paytr.com/odeme/api/get-token', {

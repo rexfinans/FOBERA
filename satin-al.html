@@ -582,7 +582,7 @@ if(subtotal()<minOrder())return toast('Minimum sipariş tutarı '+tl(minOrder())
 
     if(d.payment==='Kart ile Ödeme'){
       if(!r.checkoutUrl||r.paymentError){renderCardError(r);return}
-      location.href=r.checkoutUrl; return;
+      showPaytrFrame(r.checkoutUrl); return;
     }
     renderSuccess(r);
   }catch(e){
@@ -645,6 +645,28 @@ onSnapshot(collection(db,'products'),snap=>{
   productsReady=true; render();
 },()=>{productsReady=true; toast('Ürünler yüklenemedi. Sayfayı yenileyin.'); render()});
 
+
+window.showPaytrFrame=function(url){
+  const old=document.getElementById('paytrBox'); if(old) old.remove();
+  const box=document.createElement('div');
+  box.id='paytrBox';
+  box.style.cssText='position:fixed;inset:0;background:#fff;z-index:9999;overflow:auto;padding:12px';
+  box.innerHTML='<div style="max-width:520px;margin:0 auto"><p style="font:600 15px system-ui;color:#2b2328;margin:8px 0 12px">Kart bilgilerinizi aşağıdaki güvenli ödeme ekranına girin.</p><iframe src="'+url+'" id="paytriframe" frameborder="0" scrolling="yes" allow="payment" style="width:100%;height:760px;border:0"></iframe></div>';
+  document.body.appendChild(box);
+};
+</script>
+<script>
+(function(){
+  const q=new URLSearchParams(location.search).get('odeme');
+  if(!q) return;
+  if(window.top!==window.self){ window.top.location.href=location.href; return; }
+  document.addEventListener('DOMContentLoaded',function(){
+    const m=document.createElement('div');
+    m.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;padding:16px;border-radius:14px;background:#fff;box-shadow:0 10px 30px rgba(0,0,0,.15);font:600 15px system-ui;z-index:99999;color:#2b2328';
+    m.textContent = q==='basarili' ? 'Ödemeniz alındı. Siparişiniz hazırlanıyor.' : 'Ödeme tamamlanamadı. Lütfen tekrar deneyin veya havale/EFT ile sipariş verin.';
+    document.body.appendChild(m);
+  });
+})();
 </script>
 </body>
 </html>
