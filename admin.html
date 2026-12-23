@@ -927,7 +927,7 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 const storage = getStorage(app);
-const API_BASE = 'https://fobera-paytr.fobera-destek.workers.dev';
+const API_BASE = 'https://foberadestek.foberakozmetik.com.tr';
 async function workerCall(method, path, body){
   const token = await auth.currentUser.getIdToken();
   const res = await fetch(API_BASE + path, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: body ? JSON.stringify(body) : undefined });
@@ -1386,7 +1386,7 @@ Admin.renderProds = function() {
   const L = state.products.filter(p => {
     if (f.prodCat && p.cat !== f.prodCat) return false;
     if (f.prodQ && !(p.name+' '+p.brand+' '+(p.barcode||'')).toLowerCase().includes(f.prodQ.toLowerCase())) return false;
-    const sm = f.prodStock || 'in';
+    const sm = f.prodStock || 'all';
     if (sm === 'in' && !(Number(p.stock) > 0)) return false;
     if (sm === 'out' && Number(p.stock) > 0) return false;
     return true;
@@ -1398,9 +1398,9 @@ Admin.renderProds = function() {
     <div class="toolbar">
       <input class="f" placeholder="Ürün, marka, barkod ara…" value="${esc(f.prodQ)}" oninput="Admin.fProdQ(this.value)">
       <select class="f" style="max-width:170px" aria-label="Stok durumu" onchange="Admin.fProdStock(this.value)">
-        <option value="in" ${(f.prodStock||'in')==='in'?'selected':''}>Stokta olanlar</option>
+        <option value="all" ${(f.prodStock||'all')==='all'?'selected':''}>Tüm ürünler</option>
+        <option value="in" ${f.prodStock==='in'?'selected':''}>Stokta olanlar</option>
         <option value="out" ${f.prodStock==='out'?'selected':''}>Tükenenler</option>
-        <option value="all" ${f.prodStock==='all'?'selected':''}>Tümü</option>
       </select>
       <select class="f" style="max-width:180px" onchange="Admin.fProdCat(this.value)">
         <option value="">Tüm kategoriler</option>
@@ -1431,13 +1431,13 @@ Admin.renderProds = function() {
           <button class="btn o sm" onclick="Admin.copyProd('${esc(p.id)}')">Kopya</button>
           <button class="btn o sm" style="color:var(--err);border-color:var(--err)" onclick="Admin.delProd('${esc(p.id)}')">Sil</button>
         </div>
-      </div>`).join('')}</div>` : `<div class="empty"><div class="em">📦</div><p>${(state.products.length && (f.prodStock||'in')==='in') ? 'Stokta ürün yok. "Tümü" seçerek tüm ürünleri görebilirsiniz.' : 'Ürün yok.'}</p><button class="btn ai-btn" style="margin-top:16px" onclick="Admin.openProductEditor()">✨ İlk Ürünü Ekle</button></div>`}
+      </div>`).join('')}</div>` : `<div class="empty"><div class="em">📦</div><p>${'Ürün yok.'}</p><button class="btn ai-btn" style="margin-top:16px" onclick="Admin.openProductEditor()">✨ İlk Ürünü Ekle</button></div>`}
     </div>`;
 };
 
 Admin.fProdQ = deb(v => { state.filters.prodQ = v; Admin.renderProds(); }, 200);
 Admin.fProdCat = function(v) { state.filters.prodCat = v; Admin.renderProds(); };
-Admin.fProdStock = function(v) { state.filters.prodStock = v || 'in'; Admin.renderProds(); };
+Admin.fProdStock = function(v) { state.filters.prodStock = v || 'all'; Admin.renderProds(); };
 Admin.fProdSort = function(v) { state.filters.prodSort = v || 'new'; Admin.renderProds(); };
 
 Admin.updStock = async function(id, val) {

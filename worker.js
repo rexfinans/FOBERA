@@ -276,6 +276,17 @@ async function payLink(env, { orderNo, orderDocId, total, customer, ip }) {
 }
 
 
+// Rastgele, benzersiz 8 haneli sipariş numarası (ilk rakam 1-9, sıralı değil)
+async function newOrderNo(env) {
+  for (let i = 0; i < 6; i++) {
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    const no = String(10000000 + (buf[0] % 90000000));
+    if (!(await queryOrderByNo(env, no))) return no;
+  }
+  throw new Error('Sipariş numarası üretilemedi, tekrar deneyin.');
+}
+
 // Sipariş bildirimi e-postası (Resend). RESEND_API_KEY tanımlı değilse sessizce atlanır.
 async function sendMail(env, to, subject, html) {
   if (!env.RESEND_API_KEY) { console.warn('RESEND_API_KEY tanımlı değil, e-posta gönderilmedi'); return; }
@@ -338,17 +349,60 @@ async function notifyCustomer(env, o) {
 
 async function notifyOrder(env, o) {
   const to = env.NOTIFY_EMAIL || 'fobera.destek@gmail.com';
-  const rows = (o.items || []).map(i => `<tr><td>${i.n}${i.sh && i.sh !== 'Standart' ? ' - ' + i.sh : ''}</td><td>${i.q}</td><td>${tlText(i.p)} ₺</td></tr>`).join('');
   const site = env.SITE_URL || 'https://foberakozmetik.com.tr';
-  const html = `<h2>Yeni sipariş: ${o.no}</h2>
-<p><a href="${site}/admin.html">Admin panelinde siparişi aç ve hazırla</a></p>
-<p><b>Ödeme:</b> ${o.pay} (${o.payStatus || ''})</p>
-<p><b>Müşteri:</b> ${o.cust || ''} · ${o.phone || ''} · ${o.email || ''}</p>
-<p><b>Adres:</b> ${o.addr || ''}, ${o.district || ''}/${o.city || ''}</p>
-<table border="1" cellpadding="6" cellspacing="0"><tr><th>Ürün</th><th>Adet</th><th>Birim</th></tr>${rows}</table>
-<p><b>Ara toplam:</b> ${tlText(o.subtotal)} ₺ · <b>İndirim:</b> ${tlText(o.discount)} ₺ · <b>Kargo:</b> ${tlText(o.ship)} ₺ · <b>Toplam:</b> ${tlText(o.total)} ₺</p>`;
-  await sendMail(env, to, `Yeni sipariş ${o.no} · ${tlText(o.total)} ₺`, html);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const paid = o.payStatus === 'Ödeme Alındı';
+  const badge = paid
+    ? '<span style="background:#e6f6ec;color:#1f7a4a;padding:4px 10px;border-radius:999px;font-weight:700;font-size:12px">Ödeme alındı</span>'
+    : `<span style="background:#fff3e0;color:#9a5b00;padding:4px 10px;border-radius:999px;font-weight:700;font-size:12px">${esc(o.payStatus || 'Bekliyor')}</span>`;
+  const rows = (o.items || []).map(i => `
+    <tr>
+      <td style="padding:10px;border-bottom:1px solid #f1e6eb;width:56px">${i.img ? `<img src="${esc(i.img)}" width="46" height="46" alt="" style="border-radius:8px;object-fit:cover;display:block">` : ''}</td>
+      <td style="padding:10px;border-bottom:1px solid #f1e6eb"><b>${esc(i.n)}</b>${i.sh && i.sh !== 'Standart' ? `<div style="color:#7a6470;font-size:12px">${esc(i.sh)}</div>` : ''}</td>
+      <td style="padding:10px;border-bottom:1px solid #f1e6eb;text-align:center">${esc(i.q)}</td>
+      <td style="padding:10px;border-bottom:1px solid #f1e6eb;text-align:right">${tlText(i.p * i.q)} ₺</td>
+    </tr>`).join('');
+  const html = `<!doctype html><html lang="tr"><body style="margin:0;background:#fbf6f8;font-family:Arial,Helvetica,sans-serif;color:#2b2328">
+<div style="max-width:620px;margin:0 auto;padding:18px">
+  <div style="background:#fff;border-radius:16px;overflow:hidden;border:1px solid #efe1e8">
+    <div style="padding:18px 22px;background:#2b2328;color:#fff">
+      <div style="font-size:12px;letter-spacing:.12em;font-weight:700;opacity:.8">FOBERA · YENİ SİPARİŞ</div>
+      <div style="font-size:20px;font-weight:800;margin-top:4px">Sipariş ${esc(o.no)}</div>
+      <div style="margin-top:8px">${badge}</div>
+    </div>
+    <div style="padding:20px 22px">
+      <table width="100%" cellspacing="0" cellpadding="0" style="font-size:14px;line-height:1.6">
+        <tr><td style="color:#7a6470;width:110px">Müşteri</td><td><b>${esc(o.cust || '')}</b></td></tr>
+        <tr><td style="color:#7a6470">Telefon</td><td>${esc(o.phone || '')}</td></tr>
+        <tr><td style="color:#7a6470">E-posta</td><td>${esc(o.email || '')}</td></tr>
+        <tr><td style="color:#7a6470">Adres</td><td>${esc(o.addr || '')}${o.district || o.city ? `<br>${esc(o.district || '')}/${esc(o.city || '')}` : ''}</td></tr>
+        <tr><td style="color:#7a6470">Ödeme</td><td>${esc(o.pay || '')}</td></tr>
+        ${o.note ? `<tr><td style="color:#7a6470">Not</td><td>${esc(o.note)}</td></tr>` : ''}
+      </table>
+
+      <div style="margin:18px 0 8px;font-weight:800;font-size:15px">Ürünler</div>
+      <table width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;font-size:14px">
+        <tr style="background:#fff7fa;color:#7a6470;font-size:12px"><th></th><th style="padding:8px 10px;text-align:left">Ürün</th><th style="padding:8px 10px">Adet</th><th style="padding:8px 10px;text-align:right">Tutar</th></tr>
+        ${rows}
+      </table>
+
+      <table width="100%" cellspacing="0" cellpadding="0" style="margin-top:12px;font-size:14px">
+        <tr><td style="padding:3px 0;color:#7a6470">Ara toplam</td><td style="text-align:right">${tlText(o.subtotal)} ₺</td></tr>
+        <tr><td style="padding:3px 0;color:#7a6470">İndirim</td><td style="text-align:right">- ${tlText(o.discount)} ₺</td></tr>
+        <tr><td style="padding:3px 0;color:#7a6470">Kargo</td><td style="text-align:right">${Number(o.ship) > 0 ? tlText(o.ship) + ' ₺' : 'Ücretsiz'}</td></tr>
+        <tr><td style="padding:10px 0;font-weight:800;font-size:16px">Toplam</td><td style="text-align:right;font-weight:800;font-size:16px;color:#c44e82">${tlText(o.total)} ₺</td></tr>
+      </table>
+
+      <div style="text-align:center;margin:22px 0 6px">
+        <a href="${site}/admin.html" style="display:inline-block;background:#c44e82;color:#fff;text-decoration:none;padding:13px 24px;border-radius:999px;font-weight:700">Admin panelinde siparişi aç</a>
+      </div>
+      <p style="font-size:12px;color:#7a6470;margin:14px 0 0">Hazırlama sırasında siparişi "Hazırlanıyor", kargoya verince "Kargoda" olarak işaretleyin. Müşteri bu durumu sipariş takip sayfasından görür.</p>
+    </div>
+  </div>
+</div></body></html>`;
+  await sendMail(env, to, `${paid ? 'Ödeme alındı' : 'Yeni sipariş'} · ${o.no} · ${tlText(o.total)} ₺`, html);
 }
+
 
 // ---------- Sipariş ----------
 async function createOrder(env, d, ip) {
@@ -409,7 +463,7 @@ async function createOrder(env, d, ip) {
   const total = money(afterDisc + ship);
 
   const n = (got['counters/orders'] ? Number(got['counters/orders'].n) || 0 : 0) + 1;
-  const orderNo = String(10000000 + n); // 8 haneli sipariş numarası
+  const orderNo = await newOrderNo(env); // rastgele 8 haneli, benzersiz
   const orderId = crypto.randomUUID().replace(/-/g, '').slice(0, 20);
   const now = new Date();
   const writes = [
