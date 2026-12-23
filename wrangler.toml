@@ -8,3 +8,12 @@ invocation_logs = true
 
 [triggers]
 crons = ["*/15 * * * *"]
+
+# Herkese açık ayarlar (gizli değil) — GitHub'dan otomatik gelir
+[vars]
+FIREBASE_PROJECT_ID = "fobera-e5dba"
+FIREBASE_API_KEY = "AIzaSyBuzB8PaY5dWiLLprsu1e_vksffyn2HBns"
+SITE_URL = "https://foberakozmetik.com.tr"
+ALLOWED_ORIGINS = "https://foberakozmetik.com.tr,https://www.foberakozmetik.com.tr"
+ADMIN_EMAILS = "fobera.destek@gmail.com"
+MAIL_FROM = "FOBERA <siparis@foberakozmetik.com.tr>"

@@ -927,7 +927,7 @@ const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
 const storage = getStorage(app);
-const API_BASE = 'https://foberadestek.foberakozmetik.com.tr';
+const API_BASE = 'https://fobera-paytr.fobera-destek.workers.dev';
 async function workerCall(method, path, body){
   const token = await auth.currentUser.getIdToken();
   const res = await fetch(API_BASE + path, { method, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: body ? JSON.stringify(body) : undefined });
@@ -1795,7 +1795,7 @@ Admin.uploadImgs = async function(input) {
   const files = [...input.files];
   if (!files.length) return;
   if (state.editingImages.length + files.length > 8) {
-    toast('En fazla 17 görsel', 'err'); input.value = ''; return;
+    toast('En fazla 15 görsel', 'err'); input.value = ''; return;
   }
   const label = input.parentElement;
   const orig = label.innerHTML;
@@ -3360,7 +3360,7 @@ Admin.fxAddUrl=async()=>{
  if(!urls.length)return toast('Geçerli bir görsel linki yapıştırın','err');
  let n=0;
  for(const u of urls){
-  if(state.editingImages.length>=17){toast('En fazla 17 görsel','err');break}
+  if(state.editingImages.length>=15){toast('En fazla 15 görsel','err');break}
   const ok=await new Promise(r=>{const im=new Image();im.onload=()=>r(true);im.onerror=()=>r(false);setTimeout(()=>r(false),8000);im.src=u});
   if(ok){state.editingImages.push(u);n++}else toast('Link görsel olarak açılamadı: '+u.slice(0,40)+'…','err');
  }
@@ -3369,7 +3369,7 @@ Admin.fxAddUrl=async()=>{
 document.addEventListener('paste',async e=>{
  if(!g('modal').classList.contains('on')||!g('imgList'))return;
  const fs=[...(e.clipboardData?.files||[])].filter(f=>f.type.startsWith('image/'));if(!fs.length)return;e.preventDefault();
- for(const f of fs){if(state.editingImages.length>=17)break;try{const r=await processImage(f);state.editingImages.push(r.url);Admin.renderImgs();toast('Görsel yapıştırıldı','ok')}catch(x){toast('Görsel hatası: '+x.message,'err')}}
+ for(const f of fs){if(state.editingImages.length>=15)break;try{const r=await processImage(f);state.editingImages.push(r.url);Admin.renderImgs();toast('Görsel yapıştırıldı','ok')}catch(x){toast('Görsel hatası: '+x.message,'err')}}
 });
 const pb=pages.bulk;pages.bulk=function(){pb.apply(this,arguments);const s=g('bk_cat');if(s&&![...s.options].some(o=>o.value===ALL))s.add(new Option(ALL,ALL))};
 

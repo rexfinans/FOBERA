@@ -2791,7 +2791,7 @@ document.body.insertAdjacentHTML('beforeend',`<button id="waw" onclick="UI.waTog
 setTimeout(()=>{try{if(!sessionStorage.getItem('fb_watip')){sessionStorage.setItem('fb_watip','1');$('waTip').classList.add('on');setTimeout(()=>$('waTip')?.classList.remove('on'),5200)}}catch(e){}},3500);
 
 /* ---- Siparişlerim (giriş yapan müşteri) ---- */
-const WORKER_URL='https://foberadestek.foberakozmetik.com.tr';
+const WORKER_URL='https://fobera-paytr.fobera-destek.workers.dev';
 UI.myOrders=async function(){
   this.open('page');
   const body=$('pageBody'); if(!body) return;
