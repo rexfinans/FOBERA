@@ -210,11 +210,11 @@ function priceLine(prod, it) {
     const pkg = (prod.packages || []).find(x => Number(x.qty) === packageQty);
     if (!pkg || !(Number(pkg.price) > 0)) fail('gone', `${prod.name}: seçilen paket artık geçerli değil.`);
     const unit = money(Number(pkg.price) / packageQty);
-    return { pid: prod.id, n: prod.name, sh, q: quantity * packageQty, p: unit, line: money(Number(pkg.price) * quantity), img: firstImg(prod) };
+    return { pid: prod.id, n: prod.name, sh, q: quantity * packageQty, p: unit, line: money(Number(pkg.price) * quantity), img: firstImg(prod), brand: prod.brand || '', cat: prod.cat || '' };
   }
   const unit = money(prod.price);
   if (!(unit > 0)) fail('gone', `${prod.name}: fiyat bilgisi yok.`);
-  return { pid: prod.id, n: prod.name, sh, q: quantity, p: unit, line: money(unit * quantity), img: firstImg(prod) };
+  return { pid: prod.id, n: prod.name, sh, q: quantity, p: unit, line: money(unit * quantity), img: firstImg(prod), brand: prod.brand || '', cat: prod.cat || '' };
 }
 
 function firstImg(prod) {
@@ -307,14 +307,14 @@ async function notifyCustomer(env, o) {
   const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const rows = (o.items || []).map(i => `
     <tr>
-      <td style="padding:10px;border-bottom:1px solid #f1e6eb;width:64px">${i.img ? `<img src="${esc(i.img)}" width="56" height="56" alt="" style="border-radius:8px;object-fit:cover;display:block">` : ''}</td>
-      <td style="padding:10px;border-bottom:1px solid #f1e6eb"><b>${esc(i.n)}</b>${i.sh && i.sh !== 'Standart' ? `<div style="color:#7a6470;font-size:13px">${esc(i.sh)}</div>` : ''}</td>
+      <td class="im" style="padding:10px;border-bottom:1px solid #f1e6eb;width:64px">${i.img ? `<img src="${esc(i.img)}" width="56" height="56" alt="" style="border-radius:8px;object-fit:cover;display:block">` : ''}</td>
+      <td style="padding:10px;border-bottom:1px solid #f1e6eb"><b>${esc(i.n)}</b>${i.brand || i.cat ? `<div style="color:#7a6470;font-size:12px">${esc([i.brand, i.cat].filter(Boolean).join(' · '))}</div>` : ''}${i.sh && i.sh !== 'Standart' ? `<div style="color:#7a6470;font-size:13px">${esc(i.sh)}</div>` : ''}</td>
       <td style="padding:10px;border-bottom:1px solid #f1e6eb;text-align:center">${esc(i.q)}</td>
       <td style="padding:10px;border-bottom:1px solid #f1e6eb;text-align:right">${tlText(i.p * i.q)} ₺</td>
     </tr>`).join('');
   const track = `${site}/siparis-takip?no=${encodeURIComponent(o.no)}`;
-  const html = `<!doctype html><html lang="tr"><body style="margin:0;background:#fbf6f8;font-family:Arial,Helvetica,sans-serif;color:#2b2328">
-<div style="max-width:620px;margin:0 auto;padding:18px">
+  const html = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>@media (max-width:480px){.wrap{padding:8px!important}.hide-m{display:none!important}.im{width:64px!important}.im img{width:56px!important;height:56px!important}}</style></head><body style="margin:0;background:#fbf6f8;font-family:Arial,Helvetica,sans-serif;color:#2b2328">
+<div class="wrap" style="max-width:620px;margin:0 auto;padding:18px">
   <div style="background:#fff;border-radius:16px;overflow:hidden;border:1px solid #efe1e8">
     <div style="padding:20px 22px;background:linear-gradient(135deg,#f8c4d6,#e07aa3);color:#fff">
       <div style="font-size:13px;letter-spacing:.12em;font-weight:700">FOBERA KOZMETİK</div>
@@ -362,8 +362,8 @@ async function notifyOrder(env, o) {
       <td style="padding:10px;border-bottom:1px solid #f1e6eb;text-align:center">${esc(i.q)}</td>
       <td style="padding:10px;border-bottom:1px solid #f1e6eb;text-align:right">${tlText(i.p * i.q)} ₺</td>
     </tr>`).join('');
-  const html = `<!doctype html><html lang="tr"><body style="margin:0;background:#fbf6f8;font-family:Arial,Helvetica,sans-serif;color:#2b2328">
-<div style="max-width:620px;margin:0 auto;padding:18px">
+  const html = `<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>@media (max-width:480px){.wrap{padding:8px!important}.hide-m{display:none!important}.im{width:64px!important}.im img{width:56px!important;height:56px!important}}</style></head><body style="margin:0;background:#fbf6f8;font-family:Arial,Helvetica,sans-serif;color:#2b2328">
+<div class="wrap" style="max-width:620px;margin:0 auto;padding:18px">
   <div style="background:#fff;border-radius:16px;overflow:hidden;border:1px solid #efe1e8">
     <div style="padding:18px 22px;background:#2b2328;color:#fff">
       <div style="font-size:12px;letter-spacing:.12em;font-weight:700;opacity:.8">FOBERA · YENİ SİPARİŞ</div>
@@ -472,7 +472,7 @@ async function createOrder(env, d, ip) {
       no: orderNo, st: 'Yeni', cust: cust.name, phone: cust.phone, email: cust.email,
       addr: cust.address, city: cust.city, district: cust.district, postal: cust.postal,
       invoiceType: cust.invoiceType, company: cust.company, taxInfo: cust.taxInfo,
-      items: lines.map(l => ({ pid: l.pid, n: l.n, sh: l.sh, q: l.q, p: l.p, img: l.img || '' })),
+      items: lines.map(l => ({ pid: l.pid, n: l.n, sh: l.sh, q: l.q, p: l.p, img: l.img || '', brand: l.brand || '', cat: l.cat || '' })),
       subtotal, discount, ship, total, coupon: couponCode,
       pay: payment, payStatus: payment === PAY_CARD ? 'Ödeme Bekleniyor' : 'Havale Bekleniyor',
       paid: 0, carrier: '', track: '', note: str(d.note, 300),
@@ -489,8 +489,7 @@ async function createOrder(env, d, ip) {
 
   const orderMail = { no: orderNo, pay: payment, payStatus: payment === PAY_BANK ? 'Havale Bekleniyor' : 'Ödeme Bekleniyor', cust: cust.name, phone: cust.phone, email: cust.email, addr: cust.address, city: cust.city, district: cust.district, items: lines, subtotal, discount, ship, total };
   // Yönetici her yeni siparişi (kart denemeleri dahil) görür; müşteri havalede hemen, kartta ödeme onayında özet alır.
-  await notifyOrder(env, orderMail);
-  if (payment === PAY_BANK) await notifyCustomer(env, orderMail);
+  // Mail yalnızca onaylı siparişte gider (kart: ödeme onayı, havale: admin onayı).
   let checkoutUrl = null;
   if (payment === PAY_CARD) {
     try {
@@ -531,6 +530,7 @@ async function paytrCallback(env, form) {
     }, ['paid', 'stockReserved', 'payStatus', 'paidAt', 'updatedAt'])]);
     await notifyOrder(env, { ...o, payStatus: 'Ödeme Alındı' });
     await notifyCustomer(env, { ...o, payStatus: 'Ödeme Alındı' });
+    await commit(env, [updWrite(env, o.path, { mailSent: true }, ['mailSent'])]);
   } else {
     await releaseOrderReservation(env, o.path);
   }
@@ -642,6 +642,18 @@ async function myOrders(env, request) {
   return { orders };
 }
 
+// ---------- Yönetici: sipariş onayı (havale) ----------
+async function confirmOrder(env, request, d) {
+  await requireAdmin(env, request);
+  const o = await queryOrderByNo(env, str(d.orderNo, 8));
+  if (!o) fail('not-found', 'Sipariş bulunamadı.', 404);
+  if (o.mailSent === true) return { ok: true, sent: false };
+  await notifyOrder(env, o);
+  await notifyCustomer(env, o);
+  await commit(env, [updWrite(env, o.path, { mailSent: true }, ['mailSent'])]);
+  return { ok: true, sent: true };
+}
+
 // ---------- Yönetici ----------
 async function requireAdmin(env, request) {
   const h = request.headers.get('Authorization') || '';
@@ -704,6 +716,10 @@ export default {
       }
       if (request.method === 'POST' && url.pathname === '/myOrders') {
         return json(await myOrders(env, request), 200, cors);
+      }
+      if (request.method === 'POST' && url.pathname === '/admin/confirm-order') {
+        const d = await request.json().catch(() => ({}));
+        return json(await confirmOrder(env, request, d), 200, cors);
       }
       if (request.method === 'POST' && url.pathname === '/paytrCallback') {
         return paytrCallback(env, new URLSearchParams(await request.text()));

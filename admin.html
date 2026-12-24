@@ -2123,6 +2123,8 @@ Admin.saveOrder = async function(id) {
       u.stockReserved = false;
     }
     await updateDoc(doc(db, 'orders', id), u);
+    // Onaylı sipariş (ödeme alındı ya da hazırlanıyor): fobera.destek ve müşteriye mail gönder (bir kez)
+    if (u.paid === 1 || newSt === 'Hazırlanıyor') { try { await workerCall('POST', '/admin/confirm-order', { orderNo: o.no }); } catch (e) { console.error('Mail gönderilemedi', e); } }
     if (/^\d{8}$/.test(o.no)) await setDoc(doc(db, 'tracking', o.no), {st:u.st, statusHistory:u.statusHistory, payStatus:u.payStatus, carrier:u.carrier, track:u.track, note:u.note, total:o.total, items:(o.items||[]).map(i=>({n:i.n,q:i.q}))});
     if (state.settings.mailUrl && u.st !== (o.st||'Yeni')) fetch(state.settings.mailUrl,{method:'POST',mode:'no-cors',keepalive:true,body:JSON.stringify({no:o.no})}).catch(console.warn);
     // Sipariş durum e-postası Cloud Functions onDocumentUpdated tetikleyicisiyle gönderilir.
@@ -3536,6 +3538,85 @@ Admin.savePaytr = async function () {
     toast('PayTR bilgileri kaydedildi ✓', 'ok');
     Admin.loadPaytrStatus();
   } catch (e) { toast('PayTR kaydedilemedi: ' + (e.message || e), 'err'); }
+};
+
+/* ---- v14: sipariş kartları (mobil uyumlu, ürün resimli) ---- */
+const _ordCss = document.createElement('style');
+_ordCss.textContent = `
+.oc{background:#fff;border:1px solid #efe6ea;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(74,37,56,.05)}
+.oc-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.oc-no{font-weight:800;font-size:15px}
+.oc-meta{font-size:12px;color:#7a6470;margin-top:2px}
+.oc-cust{font-size:13px;margin:10px 0 6px;line-height:1.5}
+.oc-addr{font-size:12px;color:#5b4f57;line-height:1.5}
+.oc-it{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px dashed #efe6ea}
+.oc-it img{width:52px;height:52px;border-radius:10px;object-fit:cover;border:1px solid #efe6ea;flex:none;background:#f7f1f4}
+.oc-it .ph{width:52px;height:52px;border-radius:10px;background:#f7f1f4;flex:none}
+.oc-in{min-width:0;flex:1}
+.oc-nm{font-weight:700;font-size:13.5px;line-height:1.3;overflow-wrap:anywhere}
+.oc-sub{font-size:12px;color:#7a6470;margin-top:2px}
+.oc-pr{font-weight:800;font-size:13px;white-space:nowrap;text-align:right}
+.oc-tot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #efe6ea;padding-top:10px;margin-top:6px;font-weight:800}
+.oc-act{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.oc-act .btn{flex:1;min-width:120px;text-align:center}
+.oc-pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:#f5f1f3;color:#5b4f57}
+.oc-pill.ok{background:#e6f6ec;color:#1f7a4a}
+.oc-pill.wait{background:#fff3e0;color:#9a5b00}
+`;
+document.head.appendChild(_ordCss);
+Admin.renderOrds = function() {
+  const f = state.filters;
+  const L = state.orders
+    .filter(o => !f.ordSt || (o.st||'Yeni') === f.ordSt)
+    .filter(o => !f.ordQ || (o.no+o.cust+o.phone+(o.track||'')).toLowerCase().includes(f.ordQ.toLowerCase()))
+    .sort((a,b) => {
+      const da = a.createdAt?.toDate?.() || new Date(a.date||0);
+      const db = b.createdAt?.toDate?.() || new Date(b.date||0);
+      return db - da;
+    });
+  const pill = (txt, cls) => `<span class="oc-pill ${cls||''}">${esc(txt)}</span>`;
+  const card = o => {
+    const paid = !!o.paid;
+    const items = (o.items||[]).map(i => `
+      <div class="oc-it">
+        ${i.img ? `<img src="${esc(i.img)}" alt="" loading="lazy">` : '<div class="ph"></div>'}
+        <div class="oc-in">
+          <div class="oc-nm">${esc(i.n||'')}</div>
+          <div class="oc-sub">${esc([i.brand, i.cat].filter(Boolean).join(' · '))}${i.sh && i.sh!=='Standart' ? ' · '+esc(i.sh) : ''}</div>
+          <div class="oc-sub">${num(i.q)} adet × ${TL(i.p)}</div>
+        </div>
+        <div class="oc-pr">${TL(num(i.p)*num(i.q))}</div>
+      </div>`).join('');
+    return `<div class="oc">
+      <div class="oc-h">
+        <div>
+          <div class="oc-no">Sipariş ${esc(o.no)}</div>
+          <div class="oc-meta">${dt(o.createdAt?.toDate?.() || o.date)}</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${pill(o.st||'Yeni')}
+          ${paid ? pill('Ödendi','ok') : pill(o.payStatus||o.pay||'Ödeme bekleniyor','wait')}
+        </div>
+      </div>
+      <div class="oc-cust"><b>${esc(o.cust||'—')}</b> · ${esc(o.phone||'—')}${o.email ? '<br>'+esc(o.email) : ''}</div>
+      <div class="oc-addr">${esc(o.addr||'')}${o.district||o.city ? '<br>'+esc(o.district||'')+'/'+esc(o.city||'') : ''}</div>
+      <div style="margin-top:8px">${items || '<div class="oc-sub">Ürün bilgisi yok</div>'}</div>
+      <div class="oc-tot"><span>Toplam</span><span>${TL(o.total)}</span></div>
+      <div class="oc-act">
+        <button class="btn" onclick="Admin.openOrder('${esc(o.id)}')">Siparişi hazırla</button>
+        ${o.track ? `<span class="oc-sub" style="align-self:center">Kargo: ${esc(o.carrier||'')} ${esc(o.track)}</span>` : ''}
+      </div>
+    </div>`;
+  };
+  $('content').innerHTML = `<h1>Siparişler</h1>
+    <div class="toolbar">
+      <input class="f" placeholder="No, müşteri, telefon, takip…" value="${esc(f.ordQ)}" oninput="Admin.fOrdQ(this.value)">
+      <select class="f" style="max-width:180px" onchange="Admin.fOrdSt(this.value)">
+        <option value="">Tüm durumlar</option>
+        ${STATUSES.map(s => `<option ${s===f.ordSt?'selected':''}>${s}</option>`).join('')}
+      </select>
+    </div>
+    ${L.length ? L.map(card).join('') : '<div class="empty"><div class="em">🛍</div><p>Sipariş yok.</p></div>'}`;
 };
 </script>
 </body>
