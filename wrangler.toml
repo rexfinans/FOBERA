@@ -9,7 +9,11 @@ invocation_logs = true
 [triggers]
 crons = ["*/15 * * * *"]
 
-# Herkese açık ayarlar (gizli değil) — GitHub'dan otomatik gelir
+# Ürün görselleri deposu (R2)
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "fobera-images"
+
 [vars]
 FIREBASE_PROJECT_ID = "fobera-e5dba"
 FIREBASE_API_KEY = "AIzaSyBuzB8PaY5dWiLLprsu1e_vksffyn2HBns"

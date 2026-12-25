@@ -642,6 +642,30 @@ async function myOrders(env, request) {
   return { orders };
 }
 
+// ---------- Ürün görselleri (R2) ----------
+const IMG_TYPES = { 'image/webp': 'webp', 'image/jpeg': 'jpg', 'image/png': 'png' };
+async function uploadImage(env, request) {
+  await requireAdmin(env, request);
+  const type = String(request.headers.get('Content-Type') || '').split(';')[0].trim();
+  if (!IMG_TYPES[type]) fail('invalid', 'Sadece WebP, JPG veya PNG yüklenebilir.');
+  const body = await request.arrayBuffer();
+  if (!body.byteLength || body.byteLength > 5 * 1024 * 1024) fail('invalid', 'Görsel 5 MB\'tan küçük olmalı.');
+  const key = `products/${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 8)}.${IMG_TYPES[type]}`;
+  await env.IMAGES.put(key, body, { httpMetadata: { contentType: type, cacheControl: 'public, max-age=31536000' } });
+  const origin = new URL(request.url).origin;
+  return { url: `${origin}/img/${key}` };
+}
+async function serveImage(env, key) {
+  if (!key.startsWith('products/') || key.includes('..')) return new Response('Bulunamadı', { status: 404 });
+  const obj = await env.IMAGES.get(key);
+  if (!obj) return new Response('Bulunamadı', { status: 404 });
+  const headers = new Headers();
+  obj.writeHttpMetadata(headers);
+  headers.set('Cache-Control', 'public, max-age=31536000');
+  headers.set('Access-Control-Allow-Origin', '*');
+  return new Response(obj.body, { headers });
+}
+
 // ---------- Yönetici: sipariş onayı (havale) ----------
 async function confirmOrder(env, request, d) {
   await requireAdmin(env, request);
@@ -716,6 +740,12 @@ export default {
       }
       if (request.method === 'POST' && url.pathname === '/myOrders') {
         return json(await myOrders(env, request), 200, cors);
+      }
+      if (request.method === 'POST' && url.pathname === '/admin/upload-image') {
+        return json(await uploadImage(env, request), 200, cors);
+      }
+      if (request.method === 'GET' && url.pathname.startsWith('/img/')) {
+        return serveImage(env, decodeURIComponent(url.pathname.slice(5)));
       }
       if (request.method === 'POST' && url.pathname === '/admin/confirm-order') {
         const d = await request.json().catch(() => ({}));

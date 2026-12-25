@@ -946,7 +946,21 @@ async function upImg(dataUrl, path) {
   await uploadString(r, dataUrl, 'data_url', { contentType: type, cacheControl: 'public,max-age=31536000' });
   return getDownloadURL(r);
 }
-async function imgsToUrls(obj, pid) { return obj; } // görseller ürün belgesinde saklanır (Storage kullanılmıyor)
+const IMG_API = 'https://fobera-paytr.fobera-destek.workers.dev';
+async function imgsToUrls(obj, pid) {
+  if (!Array.isArray(obj?.img) || !obj.img.some(isDataUrl)) return obj;
+  const token = await auth.currentUser.getIdToken();
+  const out = [];
+  for (const src of obj.img) {
+    if (!isDataUrl(src)) { out.push(src); continue; }
+    const blob = await (await fetch(src)).blob();
+    const r = await fetch(IMG_API + '/admin/upload-image', { method: 'POST', headers: { 'Content-Type': blob.type || 'image/webp', Authorization: 'Bearer ' + token }, body: blob });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.message || 'Fotoğraf yüklenemedi');
+    out.push(j.url);
+  }
+  return { ...obj, img: out };
+}
 const addDoc = async (ref, data) => {
   if (ref.path === 'products') data = await imgsToUrls(data, 'new-' + Math.random().toString(36).slice(2, 9));
   return _addDoc(ref, data);
@@ -1010,7 +1024,7 @@ async function processImage(file, opts = {}) {
     i.onerror = () => rej(new Error('Görsel açılamadı'));
     i.src = dataUrl;
   });
-  const LIMIT = 55000; // base64 karakter — 8 görsel toplamda Firestore 1 MB belge sınırının altında kalsın
+  const LIMIT = 900000; // base64 karakter — 8 görsel toplamda Firestore 1 MB belge sınırının altında kalsın
   const maxSide = Math.max(img.width, img.height);
 
   const drawAt = (w, h) => {
